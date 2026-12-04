@@ -31,7 +31,21 @@ jobs:
         run: npm run build
         env:
           CONTENT_API: 'off'
+      # El navegador se guarda en caché por versión de Playwright. La descarga a veces se queda colgada
+      # (sobre todo la de FFmpeg, DG-62): cada intento tiene un tiempo límite y se reintenta solo.
+      - name: Versión de Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Caché del navegador
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Navegador para los tests (WebKit, el de Safari)
-        run: npx playwright install --with-deps webkit
+        timeout-minutes: 8
+        run: |
+          retry() { for i in 1 2 3; do timeout --kill-after=10 "$1" "${@:2}" && return 0; echo "::warning::Intento $i de «${*:2}» fallido o colgado; se reintenta"; sleep 5; done; return 1; }
+          retry 180 npx playwright install-deps webkit
+          retry 120 npx playwright install webkit
       - name: Tests de la web (todas las páginas en 4 anchos, claro y oscuro)
         run: npm run test:e2e

@@ -37,7 +37,7 @@ src/
 public/               favicons y logos de tecnologias
 ```
 
-Perfil, redes, trayectoria y aficiones: El contenido sale de dgonmej-api (panel de dgonmej.com → Contenidos) y se lee al compilar (`src/lib/api.ts`); lo de `src/i18n/content.ts` es el respaldo si la API no responde. `CONTENIDO_API=off npm run build` compila solo con los datos locales y `CONTENIDO_API=http://localhost:3001` con la API en local. Los textos de la interfaz (menú, títulos, pie) y las tecnologías se cambian en `src/i18n/content.ts`, en los dos idiomas.
+Perfil, redes, trayectoria y aficiones: El contenido sale de dgonmej-api (panel de dgonmej.com → Contenidos) y se lee al compilar (`src/lib/api.ts`); lo de `src/i18n/content.ts` es el respaldo si la API no responde. `CONTENT_API=off npm run build` compila solo con los datos locales y `CONTENT_API=http://localhost:3001` con la API en local. Los textos de la interfaz (menú, títulos, pie) y las tecnologías se cambian en `src/i18n/content.ts`, en los dos idiomas.
 
 ## Despliegue
 

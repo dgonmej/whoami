@@ -3,9 +3,9 @@ import { Image } from 'astro:assets';
 // Sin pupilas: las pintan encima los ojos que siguen al ratón (scripts/eyes.mjs las prepara)
 import avatarLight from '../assets/avatar-light-no-pupils.png';
 import avatarDark from '../assets/avatar-dark-no-pupils.png';
-import ojos from '../lib/eyes.json';
-import mascaraClaro from '../assets/eyes-mask-light.png?url';
-import mascaraOscuro from '../assets/eyes-mask-dark.png?url';
+import eyes from '../lib/eyes.json';
+import maskLight from '../assets/eyes-mask-light.png?url';
+import maskDark from '../assets/eyes-mask-dark.png?url';
 import Icon from './Icon.astro';
 import { content, email, socials, type Locale } from '../i18n/content';
 
@@ -20,28 +20,28 @@ const t = content[locale].hero;
 // párpados que bajan al parpadear, en % del avatar. Cada pupila sabe su reposo (como en el dibujo), el
 // centro de su ojo y cuánto se puede mover desde él (en píxeles del avatar).
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
-type Ojo = { centro: number[]; ancho: number; alto: number; reposo: number[] };
-const capaDeOjos = (lista: Ojo[]) => ({
-  pupilas: lista.map((o) => ({
-    x: pct(o.reposo[0], ojos.ancho),
-    y: pct(o.reposo[1], ojos.alto),
-    cx: o.centro[0] - o.reposo[0],
-    cy: o.centro[1] - o.reposo[1],
+type Eye = { center: number[]; width: number; height: number; rest: number[] };
+const eyeLayer = (list: Eye[]) => ({
+  pupils: list.map((o) => ({
+    x: pct(o.rest[0], eyes.width),
+    y: pct(o.rest[1], eyes.height),
+    cx: o.center[0] - o.rest[0],
+    cy: o.center[1] - o.rest[1],
     // Casi tan alta como el ojo, como en el dibujo
-    r: pct(o.alto * 0.78, ojos.ancho),
-    mx: o.ancho / 2 - o.alto * 0.42,
-    my: o.alto * 0.12,
+    r: pct(o.height * 0.78, eyes.width),
+    mx: o.width / 2 - o.height * 0.42,
+    my: o.height * 0.12,
   })),
-  parpados: lista.map((o) => ({
-    x: pct(o.centro[0] - o.ancho / 2 - 1, ojos.ancho),
-    y: pct(o.centro[1] - o.alto / 2 - 1, ojos.alto),
-    w: pct(o.ancho + 2, ojos.ancho),
-    h: pct(o.alto + 2, ojos.alto),
+  lids: list.map((o) => ({
+    x: pct(o.center[0] - o.width / 2 - 1, eyes.width),
+    y: pct(o.center[1] - o.height / 2 - 1, eyes.height),
+    w: pct(o.width + 2, eyes.width),
+    h: pct(o.height + 2, eyes.height),
   })),
 });
-const capas = [
-  { tema: 'light', mascara: mascaraClaro, ...capaDeOjos(ojos.light) },
-  { tema: 'dark', mascara: mascaraOscuro, ...capaDeOjos(ojos.dark) },
+const layers = [
+  { theme: 'light', mask: maskLight, ...eyeLayer(eyes.light) },
+  { theme: 'dark', mask: maskDark, ...eyeLayer(eyes.dark) },
 ];
 ---
 
@@ -81,17 +81,17 @@ const capas = [
   </div>
 
   <div class="portrait">
-    <div class="cara" data-mirada>
+    <div class="face" data-gaze>
       <Image class="avatar avatar-light" src={avatarLight} alt={t.avatarAlt} width={480} loading="eager" />
       <!-- Misma ilustracion en version oscura: decorativa para no leerla dos veces -->
       <Image class="avatar avatar-dark" src={avatarDark} alt="" width={480} loading="eager" />
       <!-- Pupilas y párpados encima, recortados con la forma de cada ojo (src/assets/eyes-mask-*.png) -->
       {
-        capas.map((c) => (
-          <div class={`pupilas pupilas-${c.tema}`} aria-hidden="true" style={`--mascara: url(${c.mascara})`}>
-            {c.pupilas.map((p) => (
+        layers.map((c) => (
+          <div class={`pupils pupils-${c.theme}`} aria-hidden="true" style={`--mask: url(${c.mask})`}>
+            {c.pupils.map((p) => (
               <span
-                class="pupila"
+                class="pupil"
                 style={`--x: ${p.x}; --y: ${p.y}; --r: ${p.r}`}
                 data-cx={p.cx}
                 data-cy={p.cy}
@@ -99,14 +99,14 @@ const capas = [
                 data-my={p.my}
               />
             ))}
-            {c.parpados.map((p) => (
-              <span class="parpado" style={`left: ${p.x}; top: ${p.y}; width: ${p.w}; height: ${p.h}`} />
+            {c.lids.map((p) => (
+              <span class="lid" style={`left: ${p.x}; top: ${p.y}; width: ${p.w}; height: ${p.h}`} />
             ))}
           </div>
         ))
       }
     </div>
-    <button class="mirada-boton" type="button" aria-pressed="true" title={t.gazeOn} hidden>
+    <button class="gaze-button" type="button" aria-pressed="true" title={t.gazeOn} hidden>
       <dgonmej-ui-icon name="eye" size="16"></dgonmej-ui-icon>
       <span>{t.gazeLabel}</span>
       <span class="sr-only">: {t.gazeOn}</span>
@@ -121,91 +121,91 @@ const capas = [
 <script>
   // Las pupilas miran hacia el ratón. Se puede apagar con el botón (se recuerda en este navegador);
   // con movimiento reducido empieza apagado.
-  const CLAVE = 'whoami-mirada';
-  const cara = document.querySelector<HTMLElement>('[data-mirada]');
-  const boton = document.querySelector<HTMLButtonElement>('.mirada-boton');
-  const pupilas = [...(cara?.querySelectorAll<HTMLElement>('.pupila') ?? [])];
-  const conRaton = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const KEY = 'whoami-gaze';
+  const face = document.querySelector<HTMLElement>('[data-gaze]');
+  const button = document.querySelector<HTMLButtonElement>('.gaze-button');
+  const pupils = [...(face?.querySelectorAll<HTMLElement>('.pupil') ?? [])];
+  const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  if (cara && boton && pupilas.length && conRaton) {
-    let guardado: string | null = null;
+  if (face && button && pupils.length && hasMouse) {
+    let saved: string | null = null;
     try {
-      guardado = localStorage.getItem(CLAVE);
+      saved = localStorage.getItem(KEY);
     } catch {}
-    let activa = guardado ? guardado === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let pendiente = 0;
-    let raton: { x: number; y: number } | null = null;
+    let active = saved ? saved === '1' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let pending = 0;
+    let pointer: { x: number; y: number } | null = null;
 
     // Escala del avatar en pantalla respecto a sus 480 px de ancho
-    const escala = () => cara.getBoundingClientRect().width / 480;
+    const scale = () => face.getBoundingClientRect().width / 480;
 
-    const reposo = () => {
-      cara.classList.remove('sigue');
-      for (const p of pupilas) p.style.removeProperty('--dx'), p.style.removeProperty('--dy');
+    const rest = () => {
+      face.classList.remove('following');
+      for (const p of pupils) p.style.removeProperty('--dx'), p.style.removeProperty('--dy');
     };
 
-    const mirar = () => {
-      pendiente = 0;
-      if (!activa || !raton) return;
-      const s = escala();
-      cara.classList.add('sigue');
-      for (const p of pupilas) {
-        const caja = p.getBoundingClientRect();
+    const look = () => {
+      pending = 0;
+      if (!active || !pointer) return;
+      const s = scale();
+      face.classList.add('following');
+      for (const p of pupils) {
+        const box = p.getBoundingClientRect();
         // Centro del ojo en pantalla (la pupila en reposo está desplazada respecto a él)
-        const ox = caja.left + caja.width / 2 + Number(p.dataset.cx) * s - (parseFloat(p.style.getPropertyValue('--dx')) || 0);
-        const oy = caja.top + caja.height / 2 + Number(p.dataset.cy) * s - (parseFloat(p.style.getPropertyValue('--dy')) || 0);
-        const ang = Math.atan2(raton.y - oy, raton.x - ox);
-        const cerca = Math.min(1, Math.hypot(raton.x - ox, raton.y - oy) / 160);
-        const dx = (Number(p.dataset.cx) + Math.cos(ang) * Number(p.dataset.mx) * cerca) * s;
-        const dy = (Number(p.dataset.cy) + Math.sin(ang) * Number(p.dataset.my) * cerca) * s;
+        const ox = box.left + box.width / 2 + Number(p.dataset.cx) * s - (parseFloat(p.style.getPropertyValue('--dx')) || 0);
+        const oy = box.top + box.height / 2 + Number(p.dataset.cy) * s - (parseFloat(p.style.getPropertyValue('--dy')) || 0);
+        const angle = Math.atan2(pointer.y - oy, pointer.x - ox);
+        const near = Math.min(1, Math.hypot(pointer.x - ox, pointer.y - oy) / 160);
+        const dx = (Number(p.dataset.cx) + Math.cos(angle) * Number(p.dataset.mx) * near) * s;
+        const dy = (Number(p.dataset.cy) + Math.sin(angle) * Number(p.dataset.my) * near) * s;
         p.style.setProperty('--dx', `${dx.toFixed(2)}px`);
         p.style.setProperty('--dy', `${dy.toFixed(2)}px`);
       }
     };
 
-    const alMover = (e: PointerEvent) => {
-      raton = { x: e.clientX, y: e.clientY };
-      if (!pendiente) pendiente = requestAnimationFrame(mirar);
+    const onMove = (e: PointerEvent) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      if (!pending) pending = requestAnimationFrame(look);
     };
 
     // Parpadeo cada pocos segundos, a ritmo irregular y a veces doble, solo con la mirada activa
-    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const parpadear = () => {
-      cara.classList.remove('parpadea');
-      void cara.offsetWidth; // reinicia la animación
-      cara.classList.add('parpadea');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const blink = () => {
+      face.classList.remove('blinking');
+      void face.offsetWidth; // reinicia la animación
+      face.classList.add('blinking');
     };
-    cara.addEventListener('animationend', (e) => {
-      if ((e as AnimationEvent).animationName.includes('parpadeo')) cara.classList.remove('parpadea');
+    face.addEventListener('animationend', (e) => {
+      if ((e as AnimationEvent).animationName.includes('blink')) face.classList.remove('blinking');
     });
-    const programarParpadeo = () => {
+    const scheduleBlink = () => {
       setTimeout(() => {
-        if (activa && !reducido && document.visibilityState === 'visible') {
-          parpadear();
-          if (Math.random() < 0.2) setTimeout(parpadear, 320);
+        if (active && !reduced && document.visibilityState === 'visible') {
+          blink();
+          if (Math.random() < 0.2) setTimeout(blink, 320);
         }
-        programarParpadeo();
+        scheduleBlink();
       }, 2500 + Math.random() * 3500);
     };
-    if (!reducido) programarParpadeo();
+    if (!reduced) scheduleBlink();
 
-    const pintarBoton = () => {
-      boton.setAttribute('aria-pressed', String(activa));
-      boton.querySelector('dgonmej-ui-icon')?.setAttribute('name', activa ? 'eye' : 'eye-off');
+    const paintButton = () => {
+      button.setAttribute('aria-pressed', String(active));
+      button.querySelector('dgonmej-ui-icon')?.setAttribute('name', active ? 'eye' : 'eye-off');
     };
 
-    boton.hidden = false;
-    pintarBoton();
-    window.addEventListener('pointermove', alMover, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => ((raton = null), reposo()));
-    boton.addEventListener('click', () => {
-      activa = !activa;
+    button.hidden = false;
+    paintButton();
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => ((pointer = null), rest()));
+    button.addEventListener('click', () => {
+      active = !active;
       try {
-        localStorage.setItem(CLAVE, activa ? '1' : '0');
+        localStorage.setItem(KEY, active ? '1' : '0');
       } catch {}
-      pintarBoton();
-      if (activa) mirar();
-      else reposo();
+      paintButton();
+      if (active) look();
+      else rest();
     });
   }
 </script>
@@ -305,7 +305,7 @@ const capas = [
   }
 
   /* La ilustración y sus pupilas, del mismo tamaño */
-  .cara {
+  .face {
     position: relative;
     display: grid;
     grid-area: 1 / 1;
@@ -321,16 +321,16 @@ const capas = [
     transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
   }
 
-  .pupilas {
+  .pupils {
     position: absolute;
     inset: 0;
     transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
-    -webkit-mask: var(--mascara) 0 0 / 100% 100% no-repeat;
-    mask: var(--mascara) 0 0 / 100% 100% no-repeat;
+    -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
+    mask: var(--mask) 0 0 / 100% 100% no-repeat;
     pointer-events: none;
   }
 
-  .pupila {
+  .pupil {
     position: absolute;
     top: var(--y);
     left: var(--x);
@@ -347,18 +347,18 @@ const capas = [
   }
 
   /* Párpado: piel del dibujo con la línea del borde; espera encima del ojo (fuera de la máscara) */
-  .parpado {
+  .lid {
     position: absolute;
     background: linear-gradient(#e9d3c7 70%, #dcc2b6);
     box-shadow: inset 0 -2px 0 #111;
     transform: translateY(-105%);
   }
 
-  .cara.parpadea .parpado {
-    animation: parpadeo 240ms ease-in-out;
+  .face.blinking .lid {
+    animation: blink 240ms ease-in-out;
   }
 
-  @keyframes parpadeo {
+  @keyframes blink {
     45%,
     55% {
       transform: translateY(0);
@@ -366,11 +366,11 @@ const capas = [
   }
 
   /* Siguiendo al ratón: respuesta rápida, sin el retardo de volver al reposo */
-  .cara.sigue .pupila {
+  .face.following .pupil {
     transition-duration: 90ms;
   }
 
-  .mirada-boton {
+  .gaze-button {
     position: absolute;
     right: var(--ui-space-4);
     bottom: var(--ui-space-4);
@@ -391,21 +391,21 @@ const capas = [
     transition: transform var(--ui-duration-fast) ease-out, opacity var(--ui-duration-fast) ease-out;
   }
 
-  .mirada-boton:active {
+  .gaze-button:active {
     transform: scale(0.97);
   }
 
-  .mirada-boton:focus-visible {
+  .gaze-button:focus-visible {
     outline: 2px solid var(--ui-color-focus);
     outline-offset: 2px;
   }
 
-  .mirada-boton[aria-pressed='false'] {
+  .gaze-button[aria-pressed='false'] {
     opacity: 0.72;
   }
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .mirada-boton {
+    .gaze-button {
       background: var(--ui-material-bg-translucent);
       -webkit-backdrop-filter: var(--ui-material-blur);
       backdrop-filter: var(--ui-material-blur);
@@ -414,42 +414,42 @@ const capas = [
 
   /* Sin ratón (pantallas táctiles) no hay a quién seguir: sin botón */
   @media (hover: none), (pointer: coarse) {
-    .mirada-boton {
+    .gaze-button {
       display: none !important;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pupila {
+    .pupil {
       transition: none;
     }
-    .cara.parpadea .parpado {
+    .face.blinking .lid {
       animation: none;
     }
   }
 
   /* La ilustracion (y sus ojos) cambia con el tema, como en la version original */
   .avatar-dark,
-  .pupilas-dark {
+  .pupils-dark {
     opacity: 0;
   }
 
   :global([data-theme='dark']) .avatar-light,
-  :global([data-theme='dark']) .pupilas-light {
+  :global([data-theme='dark']) .pupils-light {
     opacity: 0;
   }
   :global([data-theme='dark']) .avatar-dark,
-  :global([data-theme='dark']) .pupilas-dark {
+  :global([data-theme='dark']) .pupils-dark {
     opacity: 1;
   }
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .avatar-light,
-    :global(:root:not([data-theme='light'])) .pupilas-light {
+    :global(:root:not([data-theme='light'])) .pupils-light {
       opacity: 0;
     }
     :global(:root:not([data-theme='light'])) .avatar-dark,
-    :global(:root:not([data-theme='light'])) .pupilas-dark {
+    :global(:root:not([data-theme='light'])) .pupils-dark {
       opacity: 1;
     }
   }

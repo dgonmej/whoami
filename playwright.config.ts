@@ -5,7 +5,7 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const PUERTO = 4427;
+const PORT = 4427;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -13,12 +13,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${PUERTO}`, trace: 'retain-on-failure' },
+  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   projects: [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }],
   webServer: {
-    command: `npm run build && npx astro preview --ignore-lock --port ${PUERTO}`,
-    env: { CONTENIDO_API: 'off' },
-    url: `http://localhost:${PUERTO}/`,
+    command: `npm run build && npx astro preview --ignore-lock --port ${PORT}`,
+    env: { CONTENT_API: 'off' },
+    url: `http://localhost:${PORT}/`,
     // Siempre la versión recién compilada
     reuseExistingServer: false,
     timeout: 120_000,

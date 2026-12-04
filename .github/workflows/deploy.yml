@@ -41,7 +41,7 @@ jobs:
         run: npm run build
         env:
           # Si la API no responde, falla en vez de publicar los datos locales
-          CONTENIDO_OBLIGATORIO: '1'
+          CONTENT_REQUIRED: '1'
       - name: Subir al servidor
         env:
           CLAVE: ${{ secrets.DESPLIEGUE_SSH_KEY }}

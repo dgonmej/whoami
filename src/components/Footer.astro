@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
     <span class="heart"><Icon name="heart" size={16} label={t.love} /></span>
     {t.by} <strong>Diego González</strong>
   </p>
-  <p class="copy">© {year}</p>
+  <p class="copy">© {year}<a href="https://dgonmej.com/legal/" hreflang="es">{locale === 'en' ? 'Legal & privacy' : 'Legal y privacidad'}</a></p>
 </footer>
 
 <!-- Volver arriba: aparece al bajar por la pagina -->
@@ -53,6 +53,26 @@ const year = new Date().getFullYear();
 
   .footer p {
     margin: 0;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-4);
+  }
+
+  .copy a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-underline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .copy a:hover {
+      color: var(--ui-color-primary-text);
+    }
   }
 
   .made {

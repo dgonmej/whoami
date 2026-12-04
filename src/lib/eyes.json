@@ -1,27 +1,27 @@
 {
-  "ancho": 480,
-  "alto": 600,
+  "width": 480,
+  "height": 600,
   "light": [
     {
-      "centro": [
+      "center": [
         209.5,
         242.5
       ],
-      "ancho": 40,
-      "alto": 28,
-      "reposo": [
+      "width": 40,
+      "height": 28,
+      "rest": [
         200,
         244
       ]
     },
     {
-      "centro": [
+      "center": [
         300,
         252.5
       ],
-      "ancho": 49,
-      "alto": 32,
-      "reposo": [
+      "width": 49,
+      "height": 32,
+      "rest": [
         286,
         252
       ]
@@ -29,25 +29,25 @@
   ],
   "dark": [
     {
-      "centro": [
+      "center": [
         209.5,
         243.5
       ],
-      "ancho": 40,
-      "alto": 28,
-      "reposo": [
+      "width": 40,
+      "height": 28,
+      "rest": [
         200,
         245
       ]
     },
     {
-      "centro": [
+      "center": [
         300,
         253.5
       ],
-      "ancho": 49,
-      "alto": 32,
-      "reposo": [
+      "width": 49,
+      "height": 32,
+      "rest": [
         286,
         253
       ]

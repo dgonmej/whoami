@@ -4,51 +4,51 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGINAS = ["/", "/en/"];
-const ANCHOS = [320, 375, 768, 1280];
-const TEMAS = ['light', 'dark'] as const;
+const PAGES = ["/", "/en/"];
+const WIDTHS = [320, 375, 768, 1280];
+const SCHEMES = ['light', 'dark'] as const;
 
 /** Lo que sobresale a lo ancho (0 si nada) y el elemento responsable, para el mensaje de error */
-async function desborde(page: Page) {
+async function overflow(page: Page) {
   return page.evaluate(() => {
-    const ancho = document.documentElement.clientWidth;
-    const exceso = document.documentElement.scrollWidth - ancho;
-    if (exceso <= 0) return { exceso: 0, culpable: '' };
-    const culpable = [...document.querySelectorAll('body *')].find((el) => el.getBoundingClientRect().right > ancho + 1);
-    const describir = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
-    return { exceso, culpable: culpable ? describir(culpable) : '' };
+    const width = document.documentElement.clientWidth;
+    const excess = document.documentElement.scrollWidth - width;
+    if (excess <= 0) return { excess: 0, culprit: '' };
+    const culprit = [...document.querySelectorAll('body *')].find((el) => el.getBoundingClientRect().right > width + 1);
+    const describe = (el: Element) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}`;
+    return { excess, culprit: culprit ? describe(culprit) : '' };
   });
 }
 
-for (const tema of TEMAS)
-  for (const ancho of ANCHOS)
-    test(`las páginas a ${ancho} px en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: tema });
-      await page.setViewportSize({ width: ancho, height: 800 });
-      const errores: string[] = [];
-      page.on('console', (m) => m.type() === 'error' && errores.push(`${page.url()}: ${m.text()}`));
-      page.on('pageerror', (e) => errores.push(`${page.url()}: ${e.message}`));
-      for (const ruta of PAGINAS) {
-        const res = await page.goto(ruta);
-        expect(res?.status(), ruta).toBe(200);
+for (const scheme of SCHEMES)
+  for (const width of WIDTHS)
+    test(`las páginas a ${width} px en ${scheme === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.setViewportSize({ width, height: 800 });
+      const errors: string[] = [];
+      page.on('console', (m) => m.type() === 'error' && errors.push(`${page.url()}: ${m.text()}`));
+      page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+      for (const path of PAGES) {
+        const res = await page.goto(path);
+        expect(res?.status(), path).toBe(200);
         await expect(page.locator('main')).toBeVisible();
-        const { exceso, culpable } = await desborde(page);
-        expect(exceso, `${ruta} desborda ${exceso} px por ${culpable}`).toBe(0);
+        const { excess, culprit } = await overflow(page);
+        expect(excess, `${path} desborda ${excess} px por ${culprit}`).toBe(0);
       }
-      expect(errores).toEqual([]);
+      expect(errors).toEqual([]);
     });
 
 test('la comprobación de desbordes detecta uno puesto a propósito', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto(PAGINAS[0]);
+  await page.goto(PAGES[0]);
   await page.evaluate(() => {
-    const ancho = document.createElement('div');
-    ancho.id = 'demasiado-ancho';
-    ancho.style.width = '600px';
-    ancho.style.height = '1px';
-    document.querySelector('main')!.append(ancho);
+    const wide = document.createElement('div');
+    wide.id = 'too-wide';
+    wide.style.width = '600px';
+    wide.style.height = '1px';
+    document.querySelector('main')!.append(wide);
   });
-  const { exceso, culpable } = await desborde(page);
-  expect(exceso).toBeGreaterThan(0);
-  expect(culpable).toContain('demasiado-ancho');
+  const { excess, culprit } = await overflow(page);
+  expect(excess).toBeGreaterThan(0);
+  expect(culprit).toContain('too-wide');
 });

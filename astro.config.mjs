@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 // Las fotos de las aficiones vienen de dgonmej-api (src/lib/api.ts): Astro las descarga y optimiza al compilar
-const api = new URL(process.env.CONTENIDO_API && process.env.CONTENIDO_API !== 'off' ? process.env.CONTENIDO_API : 'https://dgonmej.com');
+const api = new URL(process.env.CONTENT_API && process.env.CONTENT_API !== 'off' ? process.env.CONTENT_API : 'https://dgonmej.com');
 
 // Publicado en https://whoami.dgonmej.com (servidor propio, en la raiz del dominio)
 export default defineConfig({

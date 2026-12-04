@@ -6,9 +6,9 @@
  * dgonmej.com/admin → Contenidos) y se leen al compilar (src/lib/api.ts); lo de aquí es el respaldo
  * si la API no responde. Los textos de la interfaz (menú, títulos, pie) y las tecnologías siguen aquí.
  */
-import { leerContenido, type ContenidoApi } from '../lib/api';
+import { fetchContent, type ApiContent } from '../lib/api';
 
-const api = await leerContenido();
+const api = await fetchContent();
 
 export const locales = ['es', 'en'] as const;
 export type Locale = (typeof locales)[number];
@@ -58,10 +58,10 @@ const socialsLocal: Social[] = [
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/dgonmej', icon: 'linkedin' },
   { name: 'X (Twitter)', href: 'https://twitter.com/dgonmej', icon: 'twitter' },
 ];
-const iconos: Record<string, Social['icon']> = { github: 'github', linkedin: 'linkedin', x: 'twitter', email: 'mail' };
+const icons: Record<string, Social['icon']> = { github: 'github', linkedin: 'linkedin', x: 'twitter', email: 'mail' };
 
 export const socials: Social[] = api
-  ? api.redes.filter((r) => r.url && r.red in iconos).map((r) => ({ name: r.red === 'x' ? 'X (Twitter)' : r.nombre, href: r.url, icon: iconos[r.red] }))
+  ? api.redes.filter((r) => r.url && r.red in icons).map((r) => ({ name: r.red === 'x' ? 'X (Twitter)' : r.nombre, href: r.url, icon: icons[r.red] }))
   : socialsLocal;
 
 export const email = api?.perfil?.email || 'hola@dgonmej.com';
@@ -209,9 +209,9 @@ const es = {
   },
 };
 
-type Contenido = typeof es;
+type Content = typeof es;
 
-const en: Contenido = {
+const en: Content = {
   meta: {
     title: 'Diego González | Who am I?',
     description:
@@ -356,50 +356,50 @@ const en: Contenido = {
 
 // ---------- Lo de la API encima de lo local ----------
 
-const tipos = { formacion: 'education', trabajo: 'work', viaje: 'travel' } as const;
-const dominio = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+const kinds = { formacion: 'education', trabajo: 'work', viaje: 'travel' } as const;
+const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
-function aplicar(t: Contenido, datos: ContenidoApi, ingles: boolean) {
-  const elegir = (es: string, en: string) => (ingles ? en || es : es);
-  const p = datos.perfil;
+function apply(t: Content, data: ApiContent, english: boolean) {
+  const pick = (es: string, en: string) => (english ? en || es : es);
+  const p = data.perfil;
   if (p) {
-    t.hero.role = elegir(p.titular, p.titularEn) || t.hero.role;
-    t.hero.location = elegir(p.ubicacion, p.ubicacionEn) || t.hero.location;
-    t.hero.bio = elegir(p.bio, p.bioEn) || t.hero.bio;
-    t.about.text = elegir(p.sobreMi, p.sobreMiEn) || t.about.text;
-    const etiquetas = ingles && p.sobreMiEtiquetasEn.length ? p.sobreMiEtiquetasEn : p.sobreMiEtiquetas;
-    if (etiquetas.length) t.about.tags = etiquetas;
-    t.contact.text = elegir(p.contacto, p.contactoEn) || t.contact.text;
+    t.hero.role = pick(p.titular, p.titularEn) || t.hero.role;
+    t.hero.location = pick(p.ubicacion, p.ubicacionEn) || t.hero.location;
+    t.hero.bio = pick(p.bio, p.bioEn) || t.hero.bio;
+    t.about.text = pick(p.sobreMi, p.sobreMiEn) || t.about.text;
+    const tags = english && p.sobreMiEtiquetasEn.length ? p.sobreMiEtiquetasEn : p.sobreMiEtiquetas;
+    if (tags.length) t.about.tags = tags;
+    t.contact.text = pick(p.contacto, p.contactoEn) || t.contact.text;
   }
-  if (datos.trayectoria.length) {
-    t.journey.items = datos.trayectoria.map((e) => ({
-      kind: tipos[e.tipo],
+  if (data.trayectoria.length) {
+    t.journey.items = data.trayectoria.map((e) => ({
+      kind: kinds[e.tipo],
       period: e.periodo,
-      title: elegir(e.titulo, e.tituloEn),
-      description: elegir(e.descripcion, e.descripcionEn),
-      highlights: ingles && e.puntosEn.length ? e.puntosEn : e.puntos,
-      ...(e.enlaces.length ? { links: e.enlaces.map((href) => ({ label: dominio(href), href })) } : {}),
+      title: pick(e.titulo, e.tituloEn),
+      description: pick(e.descripcion, e.descripcionEn),
+      highlights: english && e.puntosEn.length ? e.puntosEn : e.puntos,
+      ...(e.enlaces.length ? { links: e.enlaces.map((href) => ({ label: domainOf(href), href })) } : {}),
       ...(e.actual ? { current: true } : {}),
     }));
   }
-  const aficiones = datos.aficiones.filter((a) => a.imagen);
-  if (aficiones.length) {
-    t.hobbies.items = aficiones.map((a) => ({
+  const hobbies = data.aficiones.filter((a) => a.imagen);
+  if (hobbies.length) {
+    t.hobbies.items = hobbies.map((a) => ({
       place: a.lugar,
       image: { src: a.imagen!.url, width: a.imagen!.ancho, height: a.imagen!.alto },
-      alt: ingles ? a.altEn || a.imagen!.alt : a.imagen!.alt,
-      text: elegir(a.texto, a.textoEn),
-      tags: ingles && a.etiquetasEn.length ? a.etiquetasEn : a.etiquetas,
+      alt: english ? a.altEn || a.imagen!.alt : a.imagen!.alt,
+      text: pick(a.texto, a.textoEn),
+      tags: english && a.etiquetasEn.length ? a.etiquetasEn : a.etiquetas,
     }));
   }
 }
 
 if (api) {
-  aplicar(es, api, false);
-  aplicar(en, api, true);
+  apply(es, api, false);
+  apply(en, api, true);
 }
 
-export const content: Record<Locale, Contenido> = { es, en };
+export const content: Record<Locale, Content> = { es, en };
 
 /** Texto de la etiqueta "Actualidad" del timeline segun el idioma. */
 export const currentLabel: Record<Locale, string> = { es: 'Actualidad', en: 'Present' };

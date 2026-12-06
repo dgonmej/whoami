@@ -1,11 +1,15 @@
 ---
 import { Image } from 'astro:assets';
-// Sin pupilas: las pintan encima los ojos que siguen al ratón (scripts/eyes.mjs las prepara)
-import avatarLight from '../assets/avatar-light-no-pupils.png';
-import avatarDark from '../assets/avatar-dark-no-pupils.png';
+// Con los ojos huecos: detrás van el blanco, las pupilas que siguen al ratón y los párpados, recortados
+// por el propio contorno del dibujo (scripts/eyes.mjs prepara las imágenes)
+import avatarLight from '../assets/avatar-light-eye-holes.png';
+import avatarDark from '../assets/avatar-dark-eye-holes.png';
+import whitesLight from '../assets/eyes-whites-light.png?url';
+import whitesDark from '../assets/eyes-whites-dark.png?url';
+// Las originales, con sus pupilas, encima y transparentes: son las que se copian o se guardan
+import originalLight from '../assets/avatar-light.png';
+import originalDark from '../assets/avatar-dark.png';
 import eyes from '../lib/eyes.json';
-import maskLight from '../assets/eyes-mask-light.png?url';
-import maskDark from '../assets/eyes-mask-dark.png?url';
 import Icon from './Icon.astro';
 import { content, email, socials, type Locale } from '../i18n/content';
 
@@ -40,8 +44,8 @@ const eyeLayer = (list: Eye[]) => ({
   })),
 });
 const layers = [
-  { theme: 'light', mask: maskLight, ...eyeLayer(eyes.light) },
-  { theme: 'dark', mask: maskDark, ...eyeLayer(eyes.dark) },
+  { theme: 'light', whites: whitesLight, ...eyeLayer(eyes.light) },
+  { theme: 'dark', whites: whitesDark, ...eyeLayer(eyes.dark) },
 ];
 ---
 
@@ -82,13 +86,10 @@ const layers = [
 
   <div class="portrait">
     <div class="face" data-gaze>
-      <Image class="avatar avatar-light" src={avatarLight} alt={t.avatarAlt} width={480} loading="eager" />
-      <!-- Misma ilustracion en version oscura: decorativa para no leerla dos veces -->
-      <Image class="avatar avatar-dark" src={avatarDark} alt="" width={480} loading="eager" />
-      <!-- Pupilas y párpados encima, recortados con la forma de cada ojo (src/assets/eyes-mask-*.png) -->
+      <!-- Detrás: el blanco de los ojos (src/assets/eyes-whites-*.png), las pupilas y los párpados -->
       {
         layers.map((c) => (
-          <div class={`pupils pupils-${c.theme}`} aria-hidden="true" style={`--mask: url(${c.mask})`}>
+          <div class={`pupils pupils-${c.theme}`} aria-hidden="true" style={`--whites: url(${c.whites})`}>
             {c.pupils.map((p) => (
               <span
                 class="pupil"
@@ -105,6 +106,13 @@ const layers = [
           </div>
         ))
       }
+      <!-- Encima, la ilustración con los ojos huecos (decorativa: la describe la original) -->
+      <Image class="avatar avatar-light" src={avatarLight} alt="" width={480} loading="eager" />
+      <Image class="avatar avatar-dark" src={avatarDark} alt="" width={480} loading="eager" />
+      <!-- Y la original, transparente: el menú de «Copiar imagen» o «Guardar imagen» (clic derecho o
+           pulsación larga) recibe esta, con sus pupilas. Solo la del tema activo, y solo una se lee. -->
+      <Image class="avatar-copy avatar-copy-light" src={originalLight} alt={t.avatarAlt} width={480} loading="eager" />
+      <Image class="avatar-copy avatar-copy-dark" src={originalDark} alt={t.avatarAlt} width={480} loading="eager" />
     </div>
     <button class="gaze-button" type="button" aria-pressed="true" title={t.gazeOn} hidden>
       <dgonmej-ui-icon name="eye" size="16"></dgonmej-ui-icon>
@@ -315,19 +323,33 @@ const layers = [
   }
 
   .avatar {
+    position: relative;
+    z-index: 1;
     grid-area: 1 / 1;
     width: 100%;
     height: auto;
     transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
   }
 
+  /* Detrás del avatar: solo se ve por el hueco de los ojos */
   .pupils {
     position: absolute;
     inset: 0;
+    z-index: 0;
+    background: var(--whites) 0 0 / 100% 100% no-repeat;
     transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
-    -webkit-mask: var(--mask) 0 0 / 100% 100% no-repeat;
-    mask: var(--mask) 0 0 / 100% 100% no-repeat;
     pointer-events: none;
+  }
+
+  /* La original, invisible pero encima de todo para el menú de la imagen */
+  .avatar-copy {
+    position: relative;
+    z-index: 2;
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    -webkit-touch-callout: default;
   }
 
   .pupil {
@@ -346,7 +368,7 @@ const layers = [
     will-change: transform;
   }
 
-  /* Párpado: piel del dibujo con la línea del borde; espera encima del ojo (fuera de la máscara) */
+  /* Párpado: piel del dibujo con la línea del borde; espera encima del ojo, tapado por el avatar */
   .lid {
     position: absolute;
     background: linear-gradient(#e9d3c7 70%, #dcc2b6);
@@ -428,13 +450,26 @@ const layers = [
     }
   }
 
-  /* La ilustracion (y sus ojos) cambia con el tema, como en la version original */
+  /* La ilustracion (y sus ojos) cambia con el tema, como en la version original. La oscura aparece y
+     desaparece encima de la clara, que se queda opaca debajo mientras dura el fundido: así nunca se ve
+     lo que hay detrás (párpados, blanco). La clara se oculta al terminar, para que su hueco (1 px más
+     arriba) no asome por el de la oscura. De las originales transparentes solo cuenta la del tema activo
+     (la otra, oculta, ni se copia ni se lee). */
+  .avatar-light {
+    transition: visibility 0s;
+  }
   .avatar-dark,
   .pupils-dark {
     opacity: 0;
   }
+  .avatar-copy-dark {
+    visibility: hidden;
+  }
 
-  :global([data-theme='dark']) .avatar-light,
+  :global([data-theme='dark']) .avatar-light {
+    visibility: hidden;
+    transition: visibility 0s var(--ui-duration-slow);
+  }
   :global([data-theme='dark']) .pupils-light {
     opacity: 0;
   }
@@ -442,15 +477,30 @@ const layers = [
   :global([data-theme='dark']) .pupils-dark {
     opacity: 1;
   }
+  :global([data-theme='dark']) .avatar-copy-light {
+    visibility: hidden;
+  }
+  :global([data-theme='dark']) .avatar-copy-dark {
+    visibility: visible;
+  }
 
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .avatar-light,
+    :global(:root:not([data-theme='light'])) .avatar-light {
+      visibility: hidden;
+      transition: visibility 0s var(--ui-duration-slow);
+    }
     :global(:root:not([data-theme='light'])) .pupils-light {
       opacity: 0;
     }
     :global(:root:not([data-theme='light'])) .avatar-dark,
     :global(:root:not([data-theme='light'])) .pupils-dark {
       opacity: 1;
+    }
+    :global(:root:not([data-theme='light'])) .avatar-copy-light {
+      visibility: hidden;
+    }
+    :global(:root:not([data-theme='light'])) .avatar-copy-dark {
+      visibility: visible;
     }
   }
 

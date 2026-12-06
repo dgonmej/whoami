@@ -1,9 +1,11 @@
 /*
  * Prepara el avatar para que los ojos sigan al ratón y parpadeen (src/components/Hero.astro). Cada versión
  * (clara y oscura) tiene los ojos unos píxeles desplazados, así que se trata por separado:
- * - src/assets/avatar-{light,dark}-no-pupils.png: el avatar con el blanco de los ojos sin las pupilas;
- * - src/assets/eyes-mask-{light,dark}.png: la forma de cada ojo (opaco = dentro, con el borde suave
- *   del propio dibujo), para recortar pupilas y párpados;
+ * - src/assets/avatar-{light,dark}-eye-holes.png: el avatar con los ojos huecos. El contorno se queda
+ *   con su borde suave (semitransparente hacia dentro), así que lo que se pinta detrás (blanco, pupilas
+ *   y párpados) queda recortado con el mismo suavizado que el dibujo, sin máscaras aparte;
+ * - src/assets/eyes-whites-{light,dark}.png: el blanco de los ojos (lavanda arriba y blanco abajo, como
+ *   en el dibujo), algo más grande que el hueco, para ponerlo detrás;
  * - src/lib/eyes.json: centro, tamaño y posición de reposo de la pupila de cada ojo, por versión (en
  *   píxeles del avatar de 480 × 600).
  * Se vuelve a ejecutar solo si cambia el avatar: node scripts/eyes.mjs
@@ -90,9 +92,9 @@ function processImage(img) {
     return false;
   };
 
-  // Sin pupilas: el blanco tiene dos tonos (lavanda arriba, blanco abajo) separados en diagonal; se ajusta
-  // esa línea con el blanco que se ve y el hueco de la pupila se pinta del tono de su lado
-  const noPupils = Buffer.from(img.data);
+  // El blanco tiene dos tonos (lavanda arriba, blanco abajo) separados en diagonal; se ajusta esa línea
+  // con el blanco que se ve, para pintar el blanco de detrás con el tono de cada lado
+  const toneAt = [];
   for (const eye of eyes) {
     const [cx, cy] = eye.center;
     const x0 = Math.floor(cx - eye.width / 2) - 1, x1 = Math.ceil(cx + eye.width / 2) + 1;
@@ -117,46 +119,131 @@ function processImage(img) {
     const m = (n * sxy - sx * sy) / (n * sxx - sx * sx || 1), b = (sy - m * sx) / n;
     const mean = (t) => t.slice(0, 3).map((v) => Math.round(v / t[3]));
     const [lav, wht] = [mean(tones.lavender), mean(tones.white)];
-    for (let y = y0; y <= y1; y++)
-      for (let x = x0; x <= x1; x++) {
-        if (!mask[y * W + x]) continue;
-        const l = lum(x, y);
-        // La pupila y, lejos del contorno, la raya que la separaba del blanco
-        if (!(l <= 60 || (l < 185 && !nearEdge(x, y)))) continue;
-        if (l < DARK && nearEdge(x, y)) continue;
-        const c = y < m * x + b ? lav : wht;
-        const i = (y * W + x) * 4;
-        (noPupils[i] = c[0]), (noPupils[i + 1] = c[1]), (noPupils[i + 2] = c[2]);
-      }
+    // Con la línea suavizada (como en el dibujo): mezcla según la distancia vertical a ella
+    const tone = (x, y) => {
+      const t = Math.max(0, Math.min(1, y - (m * x + b) + 0.5));
+      return lav.map((v, c) => Math.round(v * (1 - t) + wht[c] * t));
+    };
+    toneAt.push({ box: [x0 - 4, y0 - 4, x1 + 4, y1 + 4], tone });
   }
+  const eyeOf = (x, y) => toneAt.find(({ box: [a, b, c, d] }) => x >= a && x <= c && y >= b && y <= d);
+  const L = (c) => (c[0] + c[1] + c[2]) / 3;
 
-  // Máscara con borde suave: dentro, opaca; cerca del contorno, tan transparente como oscuro sea el dibujo.
-  // Se amplía 2 px hacia el contorno para cubrir también los píxeles de transición del blanco a la línea
-  // negra (claros): la línea, oscura, queda transparente y se sigue viendo
-  const soft = (l) => Math.max(0, Math.min(1, (l - 40) / (190 - 40)));
-  const widened = (x, y) => {
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (mask[(y + dy) * W + x + dx]) return true;
-    return false;
-  };
-  const maskPx = Buffer.alloc(W * H * 4);
+  // Color del contorno: la media de los píxeles oscuros que rodean los ojos
+  const k = [0, 0, 0, 0];
   for (let y = 2; y < H - 2; y++)
     for (let x = 2; x < W - 2; x++) {
-      const k = y * W + x;
-      maskPx[k * 4] = maskPx[k * 4 + 1] = maskPx[k * 4 + 2] = 255;
-      if (mask[k] && !nearEdge(x, y)) maskPx[k * 4 + 3] = 255;
-      // Con el tono de la versión sin pupilas: lo que era pupila junto al contorno ya es blanco
-      else if (widened(x, y)) maskPx[k * 4 + 3] = Math.round(soft((noPupils[k * 4] + noPupils[k * 4 + 1] + noPupils[k * 4 + 2]) / 3) * 255);
+      if (mask[y * W + x] || !eyeOf(x, y) || lum(x, y) >= DARK) continue;
+      const i = (y * W + x) * 4;
+      (k[0] += img.data[i]), (k[1] += img.data[i + 1]), (k[2] += img.data[i + 2]), k[3]++;
     }
-  return { noPupils, maskPx, eyes };
+  const K = k.slice(0, 3).map((v) => Math.round(v / k[3]));
+  const LK = L(K);
+
+  // Cuánto de cada píxel es hueco (0 = dibujo, 1 = ojo). Dentro, todo. En el borde, la mezcla del
+  // contorno con lo que tenía al lado: el blanco o el gris de la pupila (si era pupila, como si fuera
+  // blanco). Donde la raya oscura de la pupila tocaba el contorno no se puede saber: se cierra después.
+  const interior = (x, y) => mask[y * W + x] && !nearEdge(x, y);
+  const hole = new Float32Array(W * H);
+  for (let y = 4; y < H - 4; y++)
+    for (let x = 4; x < W - 4; x++) {
+      const e = eyeOf(x, y);
+      if (!e) continue;
+      const kk = y * W + x;
+      if (interior(x, y)) { hole[kk] = 1; continue; }
+      // Solo el borde de dentro: a 2 px de la forma del ojo y sin la piel (cálida)
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (mask[(y + dy) * W + x + dx]) { near = true; break; }
+      const i = kk * 4;
+      if (!near || img.data[i] - img.data[i + 2] > 15) continue;
+      // El píxel de dentro más cercano dice qué había junto al contorno
+      let best = null, bd = 99;
+      for (let dy = -4; dy <= 4; dy++)
+        for (let dx = -4; dx <= 4; dx++) {
+          const d = dx * dx + dy * dy;
+          if (d < bd && interior(x + dx, y + dy)) (bd = d), (best = [x + dx, y + dy]);
+        }
+      if (!best) continue;
+      const lq = lum(best[0], best[1]);
+      const ref = lq >= 185 ? L(e.tone(x, y)) : lq >= DARK ? lq : null;
+      if (ref === null) continue;
+      hole[kk] = Math.max(0, Math.min(1, (lum(x, y) - LK) / (ref - LK)));
+    }
+  // La raya oscura de la pupila tapaba el borde donde tocaba el contorno. En esa zona (la raya dentro de
+  // la forma del ojo y 1 px alrededor) el hueco se interpola entre los píxeles de los lados, en la fila y
+  // en la columna, y luego se cierra (dilatar y erosionar 2 px) para que no quede ninguna muesca. Fuera
+  // de esa zona no se toca: el borde es el del dibujo.
+  const zone = new Uint8Array(W * H);
+  for (let y = 4; y < H - 4; y++)
+    for (let x = 4; x < W - 4; x++) {
+      if (!eyeOf(x, y) || !mask[y * W + x] || lum(x, y) >= DARK || interior(x, y)) continue;
+      // La raya separa el gris de la pupila (a la izquierda) del blanco (a la derecha)
+      let grey = false, white = false;
+      for (let d = 1; d <= 4; d++) {
+        const l = lum(x - d, y), r = lum(x + d, y);
+        if (l >= 26 && l <= 60) grey = true;
+        if (r >= 150) white = true;
+      }
+      if (!grey || !white) continue;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!interior(x + dx, y + dy)) zone[(y + dy) * W + x + dx] = 1;
+    }
+  const filled = Float32Array.from(hole);
+  const interp = (x, y, sx, sy) => {
+    let a = 1, b = 1;
+    while (a < 7 && zone[(y - a * sy) * W + x - a * sx]) a++;
+    while (b < 7 && zone[(y + b * sy) * W + x + b * sx]) b++;
+    if (a >= 7 || b >= 7) return 0;
+    return (hole[(y - a * sy) * W + x - a * sx] * b + hole[(y + b * sy) * W + x + b * sx] * a) / (a + b);
+  };
+  for (let y = 8; y < H - 8; y++)
+    for (let x = 8; x < W - 8; x++) {
+      const kk = y * W + x;
+      if (zone[kk]) filled[kk] = Math.max(hole[kk], interp(x, y, 1, 0), interp(x, y, 0, 1));
+    }
+  const R = 2;
+  const filter = (src, pick) => {
+    const dst = Float32Array.from(src);
+    for (let y = R; y < H - R; y++)
+      for (let x = R; x < W - R; x++) {
+        let v = src[y * W + x];
+        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (dx * dx + dy * dy <= R * R + 1) v = pick(v, src[(y + dy) * W + x + dx]);
+        dst[y * W + x] = v;
+      }
+    return dst;
+  };
+  const closed = filter(filter(filled, Math.max), Math.min);
+  for (let kk = 0; kk < W * H; kk++) hole[kk] = zone[kk] ? Math.max(filled[kk], closed[kk]) : filled[kk];
+
+  // Avatar con los ojos huecos: en el borde, el color del contorno con la opacidad que le corresponde
+  const holes = Buffer.from(img.data);
+  const whites = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const kk = y * W + x, i = kk * 4, e = eyeOf(x, y);
+      if (hole[kk] > 0) {
+        (holes[i] = K[0]), (holes[i + 1] = K[1]), (holes[i + 2] = K[2]);
+        holes[i + 3] = Math.round((1 - hole[kk]) * img.data[i + 3]);
+      }
+      // El blanco de detrás, 2 px más grande que el hueco
+      if (e) {
+        let inEye = false;
+        for (let dy = -2; dy <= 2 && !inEye; dy++) for (let dx = -2; dx <= 2; dx++) if (hole[(y + dy) * W + x + dx] > 0) { inEye = true; break; }
+        if (inEye) {
+          const c = e.tone(x, y);
+          (whites[i] = c[0]), (whites[i + 1] = c[1]), (whites[i + 2] = c[2]), (whites[i + 3] = 255);
+        }
+      }
+    }
+  return { holes, whites, eyes };
 }
 
 const out = { width: W, height: H };
 for (const theme of ['light', 'dark']) {
   const img = theme === 'light' ? light : await read('avatar-dark.png');
-  const { noPupils, maskPx, eyes } = processImage(img);
+  const { holes, whites, eyes } = processImage(img);
   const raw = { raw: { width: W, height: H, channels: 4 } };
-  await sharp(noPupils, raw).png().toFile(`${ASSETS}avatar-${theme}-no-pupils.png`);
-  await sharp(maskPx, raw).png({ compressionLevel: 9 }).toFile(`${ASSETS}eyes-mask-${theme}.png`);
+  await sharp(holes, raw).png().toFile(`${ASSETS}avatar-${theme}-eye-holes.png`);
+  await sharp(whites, raw).png({ compressionLevel: 9 }).toFile(`${ASSETS}eyes-whites-${theme}.png`);
   out[theme] = eyes;
 }
 writeFileSync(new URL('../src/lib/eyes.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');

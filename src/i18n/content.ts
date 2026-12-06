@@ -2,7 +2,7 @@
  * Contenido del sitio en cada idioma. Ambos idiomas comparten la misma estructura:
  * al anadir un texto en uno, anadirlo tambien en el otro.
  *
- * El perfil, las redes, la trayectoria y las aficiones salen de dgonmej-api (se editan en el panel,
+ * El perfil, las redes, la trayectoria, las aficiones, «En qué ando» y «Qué uso» salen de dgonmej-api (se editan en el panel,
  * dgonmej.com/admin → Contenidos) y se leen al compilar (src/lib/api.ts); lo de aquí es el respaldo
  * si la API no responde. Los textos de la interfaz (menú, títulos, pie) y las tecnologías siguen aquí.
  */
@@ -84,7 +84,7 @@ const es = {
     greeting: 'Hola, soy',
     role: 'Desarrollador frontend',
     location: 'Tenerife, España',
-    bio: 'Me apasionan la programación y la tecnología, y tengo ganas de aprender algo nuevo cada día.',
+    bio: 'Hago interfaces que se entienden a la primera y webs que cargan antes de que te dé tiempo a aburrirte. Lo demás lo aprendo sobre la marcha.',
     cta: 'Escríbeme',
     avatarAlt: 'Ilustración de Diego González',
     gazeOn: 'Que la ilustración te siga con la mirada',
@@ -92,49 +92,49 @@ const es = {
   },
   about: {
     title: 'Más sobre mí',
-    text: 'Soy una persona muy curiosa y siempre intento estar al día de la tecnología más puntera. Soy responsable y paciente, y siempre intento ayudar y contagiar buen rollo a mi alrededor.',
-    tags: ['Trabajo', 'Código', 'Constancia'],
+    text: 'Soy curioso por defecto: si algo funciona, quiero saber por qué; si no funciona, todavía más. Me gustan el código ordenado, las interfaces que no necesitan manual y los equipos donde preguntar no da vergüenza. Soy paciente (años de CSS curten) y me gusta echar una mano, sobre todo si hay café de por medio.',
+    tags: ['Curiosidad', 'Código limpio', 'Paciencia'],
     imageAlt: 'Diego trabajando frente al ordenador en la oficina',
     photoAlt: 'Foto de Diego González',
   },
   stack: {
     title: 'Mi día a día',
-    intro: 'Las tecnologías con las que trabajo y que uso a diario.',
+    intro: 'Las herramientas con las que trabajo cada día, y alguna con la que me peleo.',
     learning: 'Siempre aprendiendo',
   },
   hobbies: {
     title: 'Mis aficiones',
-    intro: 'Lo que me gusta hacer cuando no estoy delante del código.',
+    intro: 'Lo que hago cuando cierro el portátil, que también pasa.',
     items: [
       {
         place: 'Tenerife',
         image: 'tenerife' as HobbyImage,
         alt: 'Diego bajo el agua en una piscina de Tenerife, saludando a la cámara',
-        text: 'Me gusta divertirme y conocer gente nueva. Intento disfrutar de las cosas buenas de la vida, siempre con una sonrisa.',
+        text: 'Lo mío es pasarlo bien y conocer gente nueva. Si hay piscina, gafas de sol y buena compañía, el plan está hecho.',
         tags: ['Piscina', 'Diversión', 'Gafas de sol'],
       },
       {
         place: 'La Palma',
         image: 'la-palma' as HobbyImage,
         alt: 'Diego en la cima de una montaña de La Palma, entre la niebla',
-        text: 'Me encanta viajar y descubrir sitios nuevos para escapar de la rutina. La nieve de la montaña o la arena de la playa son lo que necesito para recargar energía.',
+        text: 'Viajo para escapar de la rutina y de las notificaciones. Nieve o arena, me da igual: lo importante es que el portátil se quede en casa.',
         tags: ['Montaña', 'Frío', 'Nieve'],
       },
       {
         place: 'Fuerteventura',
         image: 'fuerteventura' as HobbyImage,
         alt: 'Pies descalzos en la orilla de una playa de Fuerteventura',
-        text: 'Para mí es muy importante tener momentos de paz, como pasar el rato en la playa disfrutando de un buen atardecer.',
+        text: 'También necesito ratos de no hacer nada: una playa, un atardecer y el móvil en la mochila.',
         tags: ['Playa', 'Océano', 'Descalzo'],
       },
     ],
   },
   journey: {
     title: 'Mi trayectoria',
-    intro: 'De los primeros ciclos formativos a liderar el frontend de una intranet.',
+    intro: 'De configurar redes en un ciclo de grado medio a llevar el frontend de una intranet, con unas cuantas versiones de Angular por el camino.',
     timelineLabel: 'Trayectoria de Diego González',
     start: { title: 'Empieza el viaje', description: 'Mi trayectoria hasta hoy' },
-    end: { title: 'Y esto no acaba aquí', description: 'Continuará…' },
+    end: { title: 'Y esto no acaba aquí', description: 'Continuará… (spoiler: con más JavaScript)' },
     items: [
       {
         kind: 'education',
@@ -198,8 +198,34 @@ const es = {
   },
   contact: {
     title: '¿Hablamos?',
-    text: 'Si tienes un proyecto, una pregunta o simplemente quieres saludar, escríbeme.',
+    text: '¿Tienes un proyecto, una duda o te apetece hablar de tecnología? Escríbeme. Contesto yo, no un bot (de momento).',
     cta: 'Escríbeme un correo',
+  },
+  now: {
+    title: 'En qué ando',
+    description: 'Lo que Diego González tiene entre manos ahora mismo: en qué trabaja, qué aprende y qué lee.',
+    intro: 'Lo que tengo entre manos ahora mismo. Si me preguntas dentro de un mes, seguramente sea otra cosa.',
+    updated: 'Actualizado el',
+    empty: 'Ahora mismo no hay nada apuntado. O estoy de vacaciones o se me ha olvidado actualizarlo.',
+    groups: { trabajando: 'Trabajando en', aprendiendo: 'Aprendiendo', leyendo: 'Leyendo', escuchando: 'Escuchando', otros: 'Y además' },
+    about: 'Es una página «now», una idea de Derek Sivers:',
+    aboutLink: 'qué es esto',
+  },
+  uses: {
+    title: 'Qué uso',
+    description: 'El equipo, el editor y las apps con las que trabaja Diego González cada día.',
+    intro: 'El equipo, el editor y las apps con las que trabajo. Nadie me paga por recomendarlas (ojalá).',
+    empty: 'Todavía estoy haciendo inventario. Vuelve dentro de unos días.',
+    groups: { equipo: 'Equipo', desarrollo: 'Desarrollo', apps: 'Apps', servicios: 'Servicios' },
+  },
+  more: {
+    title: 'Y fuera del currículum',
+    intro: 'Dos páginas que cambian más a menudo que el resto.',
+    nowText: 'Lo que tengo entre manos ahora mismo: trabajo, aprendizaje y lecturas.',
+    usesText: 'El equipo, el editor y las apps con las que trabajo cada día.',
+  },
+  page: {
+    back: 'Volver al inicio',
   },
   footer: {
     madeWith: 'Hecho con',
@@ -229,7 +255,7 @@ const en: Content = {
     greeting: "Hi, I'm",
     role: 'Frontend developer',
     location: 'Tenerife, Spain',
-    bio: "I'm a programming enthusiast, passionate about technology and eager to learn something new every day.",
+    bio: 'I build interfaces that make sense the first time and websites that load before you have time to get bored. Everything else I learn along the way.',
     cta: 'Get in touch',
     avatarAlt: 'Illustration of Diego González',
     gazeOn: 'Let the illustration follow you with its eyes',
@@ -237,49 +263,49 @@ const en: Content = {
   },
   about: {
     title: 'More about me',
-    text: "I'm a very curious person and I always try to keep up with cutting-edge technology. I'm responsible and patient, and I always try to help and spread good vibes around me.",
-    tags: ['Work', 'Code', 'Commitment'],
+    text: "I'm curious by default: if something works, I want to know why; if it doesn't, even more so. I like tidy code, interfaces that don't need a manual and teams where asking questions isn't embarrassing. I'm patient (years of CSS will do that to you) and I like to lend a hand, especially if there's coffee involved.",
+    tags: ['Curiosity', 'Clean code', 'Patience'],
     imageAlt: 'Diego working at his computer in the office',
     photoAlt: 'Photo of Diego González',
   },
   stack: {
     title: 'My daily routine',
-    intro: 'The technologies I work with and use every day.',
+    intro: 'The tools I work with every day, and a few I wrestle with.',
     learning: 'Always learning',
   },
   hobbies: {
     title: 'My hobbies',
-    intro: "What I enjoy doing when I'm not in front of the code.",
+    intro: 'What I do when I close the laptop, which does happen.',
     items: [
       {
         place: 'Tenerife',
         image: 'tenerife' as HobbyImage,
         alt: 'Diego underwater in a pool in Tenerife, waving at the camera',
-        text: 'I like having fun and meeting new people. I try to enjoy the good things in life, always with a smile on my face.',
+        text: "I'm all about having a good time and meeting new people. Add a pool, sunglasses and good company and the plan's sorted.",
         tags: ['Pool', 'Fun', 'Sunglasses'],
       },
       {
         place: 'La Palma',
         image: 'la-palma' as HobbyImage,
         alt: 'Diego on a mountain top in La Palma, surrounded by fog',
-        text: 'I love traveling and discovering new places to escape the routine. Mountain snow or beach sand is what I need to recharge.',
+        text: "I travel to escape the routine and the notifications. Snow or sand, I don't mind: what matters is that the laptop stays at home.",
         tags: ['Mountain', 'Cold', 'Snow'],
       },
       {
         place: 'Fuerteventura',
         image: 'fuerteventura' as HobbyImage,
         alt: 'Bare feet on the shore of a beach in Fuerteventura',
-        text: 'Moments of peace matter a lot to me, like spending time on the beach and enjoying a good sunset.',
+        text: 'I also need time to do nothing at all: a beach, a sunset and my phone in the backpack.',
         tags: ['Beach', 'Ocean', 'Barefoot'],
       },
     ],
   },
   journey: {
     title: 'My journey',
-    intro: 'From my first vocational courses to leading the frontend of an intranet.',
+    intro: 'From setting up networks on a vocational course to running the frontend of an intranet, with quite a few Angular versions along the way.',
     timelineLabel: "Diego González's journey",
     start: { title: 'The journey begins', description: 'My path so far' },
-    end: { title: "That's not all, folks", description: 'To be continued…' },
+    end: { title: "That's not all, folks", description: 'To be continued… (spoiler: with more JavaScript)' },
     items: [
       {
         kind: 'education',
@@ -343,8 +369,34 @@ const en: Content = {
   },
   contact: {
     title: "Let's talk",
-    text: 'If you have a project, a question or just want to say hi, drop me a line.',
+    text: "Got a project, a question or just fancy talking tech? Drop me a line. I'm the one who answers, not a bot (for now).",
     cta: 'Send me an email',
+  },
+  now: {
+    title: 'Now',
+    description: 'What Diego González is up to right now: what he is working on, learning and reading.',
+    intro: "What I'm up to right now. Ask me again in a month and it'll probably be something else.",
+    updated: 'Updated on',
+    empty: "Nothing written down right now. Either I'm on holiday or I forgot to update it.",
+    groups: { trabajando: 'Working on', aprendiendo: 'Learning', leyendo: 'Reading', escuchando: 'Listening to', otros: 'Also' },
+    about: 'This is a "now" page, an idea by Derek Sivers:',
+    aboutLink: 'what is this',
+  },
+  uses: {
+    title: 'Uses',
+    description: 'The hardware, editor and apps Diego González works with every day.',
+    intro: "The hardware, editor and apps I work with. Nobody pays me to recommend them (I wish).",
+    empty: "I'm still taking stock. Check back in a few days.",
+    groups: { equipo: 'Hardware', desarrollo: 'Development', apps: 'Apps', servicios: 'Services' },
+  },
+  more: {
+    title: 'Beyond the CV',
+    intro: 'Two pages that change more often than the rest.',
+    nowText: "What I'm up to right now: work, learning and reading.",
+    usesText: 'The hardware, editor and apps I work with every day.',
+  },
+  page: {
+    back: 'Back to home',
   },
   footer: {
     madeWith: 'Made with',
@@ -398,6 +450,30 @@ if (api) {
   apply(es, api, false);
   apply(en, api, true);
 }
+
+// ---------- «En qué ando» y «Qué uso» (solo de la API: sin ella, las páginas enseñan su estado vacío) ----------
+
+export type NowItem = { kind: (typeof nowKinds)[number]; text: string; href: string };
+export type UsesItem = { category: (typeof usesCategories)[number]; name: string; description: string; href: string };
+export const nowKinds = ['trabajando', 'aprendiendo', 'leyendo', 'escuchando', 'otros'] as const;
+export const usesCategories = ['equipo', 'desarrollo', 'apps', 'servicios'] as const;
+
+const nowFor = (english: boolean): NowItem[] =>
+  (api?.ahora ?? []).map((a) => ({ kind: a.tipo, text: english ? a.textoEn || a.texto : a.texto, href: a.enlace }));
+const usesFor = (english: boolean): UsesItem[] =>
+  (api?.equipo ?? []).map((e) => ({ category: e.categoria, name: e.nombre, description: english ? e.descripcionEn || e.descripcion : e.descripcion, href: e.enlace }));
+
+export const now: Record<Locale, NowItem[]> = { es: nowFor(false), en: nowFor(true) };
+export const uses: Record<Locale, UsesItem[]> = { es: usesFor(false), en: usesFor(true) };
+/** Fecha del último cambio de «En qué ando» (ISO), o null */
+export const nowUpdated = api?.ahoraActualizado ?? null;
+
+/** Rutas de cada página en los dos idiomas (sin la barra inicial; '' es el inicio) */
+export const routes = {
+  home: { es: '', en: '' },
+  now: { es: 'ahora/', en: 'now/' },
+  uses: { es: 'que-uso/', en: 'uses/' },
+} satisfies Record<string, Record<Locale, string>>;
 
 export const content: Record<Locale, Content> = { es, en };
 

@@ -1,0 +1,22 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Icon from './Icon.astro';
+import { content, type Locale } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<div class="back">
+  <dgonmej-ui-button variant="secondary" href={getRelativeLocaleUrl(locale, '')}>
+    <Icon name="arrow-left" size={18} />{content[locale].page.back}
+  </dgonmej-ui-button>
+</div>
+
+<style>
+  .back {
+    padding-block: var(--ui-space-8) calc(var(--ui-space-8) * 2);
+  }
+</style>

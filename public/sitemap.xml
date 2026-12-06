@@ -12,4 +12,28 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://whoami.dgonmej.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://whoami.dgonmej.com/"/>
   </url>
+  <url>
+    <loc>https://whoami.dgonmej.com/ahora/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://whoami.dgonmej.com/ahora/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whoami.dgonmej.com/en/now/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://whoami.dgonmej.com/ahora/"/>
+  </url>
+  <url>
+    <loc>https://whoami.dgonmej.com/en/now/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://whoami.dgonmej.com/ahora/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whoami.dgonmej.com/en/now/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://whoami.dgonmej.com/ahora/"/>
+  </url>
+  <url>
+    <loc>https://whoami.dgonmej.com/que-uso/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://whoami.dgonmej.com/que-uso/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whoami.dgonmej.com/en/uses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://whoami.dgonmej.com/que-uso/"/>
+  </url>
+  <url>
+    <loc>https://whoami.dgonmej.com/en/uses/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://whoami.dgonmej.com/que-uso/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://whoami.dgonmej.com/en/uses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://whoami.dgonmej.com/que-uso/"/>
+  </url>
 </urlset>

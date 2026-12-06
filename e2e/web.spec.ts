@@ -4,7 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ["/", "/en/"];
+const PAGES = ["/", "/en/", "/ahora/", "/en/now/", "/que-uso/", "/en/uses/"];
 const WIDTHS = [320, 375, 768, 1280];
 const SCHEMES = ['light', 'dark'] as const;
 

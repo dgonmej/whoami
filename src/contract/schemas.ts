@@ -4,7 +4,7 @@
  * (resources.ts) y de aquí salen los tipos de lo que reciben las webs (types.ts). Parte del contrato (ver README.md).
  */
 import { z } from 'zod';
-import { catalogoRedes, iconosEnlace, tiposRed, tiposTrayectoria, webs } from './catalogs.ts';
+import { catalogoRedes, categoriasEquipo, iconosEnlace, tiposAhora, tiposRed, tiposTrayectoria, webs } from './catalogs.ts';
 
 const texto = (max: number) => z.string().trim().min(1, 'Este campo es obligatorio').max(max, `Máximo ${max} caracteres`);
 const slug = z
@@ -66,6 +66,8 @@ export const esquemas = {
     capturaClara: imagen,
     capturaOscura: imagen,
     tecnologias: lista(10, 30),
+    /** Página del proyecto en dgonmej.com (Markdown): si está vacío, el proyecto no tiene página propia */
+    detalle: textoLargo(20000),
     ...publicable,
   }),
   enlaces: z.object({
@@ -97,6 +99,21 @@ export const esquemas = {
     textoEn: opcional(400),
     etiquetas: lista(6, 30),
     etiquetasEn: lista(6, 30),
+    ...publicable,
+  }),
+  ahora: z.object({
+    tipo: z.enum(tiposAhora, 'Elige el apartado'),
+    texto: texto(300),
+    textoEn: opcional(300),
+    enlace: urlOpcional,
+    ...publicable,
+  }),
+  equipo: z.object({
+    categoria: z.enum(categoriasEquipo, 'Elige el apartado'),
+    nombre: texto(80),
+    descripcion: opcional(300),
+    descripcionEn: opcional(300),
+    enlace: urlOpcional,
     ...publicable,
   }),
 };

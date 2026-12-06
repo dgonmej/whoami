@@ -1,7 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import pkg from '../../package.json';
-import { content, type Locale } from '../i18n/content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { content, routes, type Locale } from '../i18n/content';
 
 interface Props {
   locale: Locale;
@@ -9,6 +10,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = content[locale].footer;
+const pages = [
+  { href: getRelativeLocaleUrl(locale, routes.now[locale]), label: content[locale].now.title },
+  { href: getRelativeLocaleUrl(locale, routes.uses[locale]), label: content[locale].uses.title },
+];
 const year = new Date().getFullYear();
 ---
 
@@ -19,7 +24,11 @@ const year = new Date().getFullYear();
     <span class="heart"><Icon name="heart" size={16} label={t.love} /></span>
     {t.by} <strong>Diego González</strong>
   </p>
-  <p class="copy">© {year}<a href="https://dgonmej.com/legal/" hreflang="es">{locale === 'en' ? 'Legal & privacy' : 'Legal y privacidad'}</a></p>
+  <p class="copy">
+    © {year}
+    {pages.map((p) => <a href={p.href}>{p.label}</a>)}
+    <a href="https://dgonmej.com/legal/" hreflang="es">{locale === 'en' ? 'Legal & privacy' : 'Legal y privacidad'}</a>
+  </p>
 </footer>
 
 <!-- Volver arriba: aparece al bajar por la pagina -->
@@ -57,8 +66,10 @@ const year = new Date().getFullYear();
 
   .copy {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--ui-space-4);
+    justify-content: center;
+    column-gap: var(--ui-space-4);
   }
 
   .copy a {

@@ -1,0 +1,204 @@
+---
+/*
+ * «En qué ando» (DG-43): una página «now» con lo que Diego tiene entre manos, agrupado por apartado. Se
+ * edita en el panel de dgonmej-api y enseña la fecha del último cambio, con un punto que late mientras
+ * la página está al día (menos de 45 días).
+ */
+import Layout from '../layouts/Layout.astro';
+import PageHead from './PageHead.astro';
+import BackHome from './BackHome.astro';
+import Icon from './Icon.astro';
+import { content, now, nowKinds, nowUpdated, routes, type Locale } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = content[locale].now;
+const items = now[locale];
+const groups = nowKinds.map((kind) => ({ kind, label: t.groups[kind], items: items.filter((i) => i.kind === kind) })).filter((g) => g.items.length);
+const icons = { trabajando: 'briefcase', aprendiendo: 'lightbulb', leyendo: 'book-open', escuchando: 'headphones', otros: 'plus' } as const;
+const updated = nowUpdated ? new Date(nowUpdated) : null;
+const fresh = updated ? Date.now() - updated.getTime() < 45 * 86_400_000 : false;
+const date = updated
+  ? new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Atlantic/Canary' }).format(updated)
+  : '';
+---
+
+<Layout locale={locale} paths={routes.now} title={`${t.title} | Diego González`} description={t.description}>
+  <div class="container">
+    <PageHead title={t.title} intro={t.intro}>
+      {
+        updated && (
+          <p class:list={['updated', { fresh }]}>
+            <span class="pulse" aria-hidden="true" />
+            {t.updated} <time datetime={nowUpdated}>{date}</time>
+          </p>
+        )
+      }
+    </PageHead>
+
+    {
+      groups.length ? (
+        <div class="groups">
+          {groups.map((g) => (
+            <section class="group" aria-labelledby={`now-${g.kind}`}>
+              <h2 id={`now-${g.kind}`}>
+                <span class="group-icon">
+                  <Icon name={icons[g.kind]} size={18} />
+                </span>
+                {g.label}
+              </h2>
+              <ul>
+                {g.items.map((i) => (
+                  <li>{i.href ? <a href={i.href} target="_blank" rel="noopener">{i.text}</a> : i.text}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <p class="empty panel">{t.empty}</p>
+      )
+    }
+
+    <p class="about">
+      {t.about} <a href="https://nownownow.com/about" target="_blank" rel="noopener" hreflang="en">{t.aboutLink}</a>.
+    </p>
+
+    <BackHome locale={locale} />
+  </div>
+</Layout>
+
+<style>
+  .updated {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 14px 4px 12px;
+    border-radius: var(--ui-radius-pill);
+    color: var(--ui-color-text-muted);
+    background: var(--ui-color-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-color-border);
+    font-size: var(--ui-font-size-footnote);
+  }
+
+  .updated time {
+    color: var(--ui-color-text);
+    font-weight: 600;
+  }
+
+  /* El punto: gris si la página lleva tiempo sin tocarse; con el acento y latiendo si está al día */
+  .pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-color-text-muted);
+  }
+
+  .fresh .pulse {
+    background: var(--ui-color-primary);
+  }
+
+  .fresh .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--ui-color-primary);
+    animation: pulse 2.4s var(--ui-ease-standard) infinite;
+  }
+
+  @keyframes pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fresh .pulse::after {
+      animation: none;
+    }
+  }
+
+  .groups {
+    display: grid;
+    gap: var(--ui-space-2);
+  }
+
+  /* Cada apartado: el nombre a la izquierda y lo que hay a la derecha, en escritorio */
+  .group {
+    display: grid;
+    gap: var(--ui-space-3);
+    padding-block: var(--ui-space-6);
+    border-top: 1px solid var(--ui-color-separator);
+  }
+
+  @media (min-width: 720px) {
+    .group {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--ui-space-6);
+    }
+  }
+
+  h2 {
+    display: inline-flex;
+    align-items: center;
+    align-self: start;
+    gap: var(--ui-space-3);
+    margin: 0;
+    font-size: var(--ui-font-size-title3);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .group-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ui-radius-control);
+    color: var(--ui-color-primary-text);
+    background: var(--ui-color-primary-tint);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--ui-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    max-width: 40em;
+    font-size: var(--ui-font-size-title3);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  li a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .empty {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+  }
+
+  .about {
+    margin: var(--ui-space-6) 0 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+  }
+</style>

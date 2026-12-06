@@ -20,6 +20,12 @@ export const iconosEnlace = ['link', 'globe', 'code', 'braces', 'mail', 'map-pin
 
 export const tiposTrayectoria = ['formacion', 'trabajo', 'viaje'] as const;
 
+/** Apartados de «En qué ando» (whoami, DG-43), en el orden en que salen */
+export const tiposAhora = ['trabajando', 'aprendiendo', 'leyendo', 'escuchando', 'otros'] as const;
+
+/** Apartados de «Qué uso» (whoami, DG-43), en el orden en que salen */
+export const categoriasEquipo = ['equipo', 'desarrollo', 'apps', 'servicios'] as const;
+
 /*
  * Cómo se forma la dirección y el nombre de cada red, a partir del usuario. links además pone el color y
  * el icono de cada una. Las que no tienen plantilla (null) necesitan la dirección completa.

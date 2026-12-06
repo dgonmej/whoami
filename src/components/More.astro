@@ -1,0 +1,130 @@
+---
+/* Inicio: acceso a «En qué ando» y «Qué uso» (DG-43), con la fecha del último cambio de la primera */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Icon from './Icon.astro';
+import { content, nowUpdated, routes, type Locale } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = content[locale];
+const date = nowUpdated
+  ? new Intl.DateTimeFormat(locale === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Atlantic/Canary' }).format(new Date(nowUpdated))
+  : '';
+const cards = [
+  { href: getRelativeLocaleUrl(locale, routes.now[locale]), icon: 'clock', title: t.now.title, text: t.more.nowText, meta: date && `${t.now.updated} ${date}` },
+  { href: getRelativeLocaleUrl(locale, routes.uses[locale]), icon: 'laptop', title: t.uses.title, text: t.more.usesText, meta: '' },
+] as const;
+---
+
+<section class="section container" id="mas" aria-labelledby="more-title">
+  <div class="section-head">
+    <h2 id="more-title">{t.more.title}</h2>
+    <p>{t.more.intro}</p>
+  </div>
+  <ul class="cards">
+    {
+      cards.map((c) => (
+        <li>
+          <a class="card" href={c.href}>
+            <span class="icon-tile">
+              <Icon name={c.icon} size={22} />
+            </span>
+            <span class="body">
+              <strong>{c.title}</strong>
+              <span class="text">{c.text}</span>
+              {c.meta && <span class="meta">{c.meta}</span>}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--ui-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    gap: var(--ui-space-4);
+    height: 100%;
+    padding: var(--ui-space-6);
+    border-radius: var(--ui-radius-lg);
+    color: var(--ui-color-text);
+    background: var(--ui-color-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--ui-color-border),
+      var(--ui-shadow-sm);
+    text-decoration: none;
+    transition:
+      transform var(--ui-duration-base) var(--ui-ease-standard),
+      box-shadow var(--ui-duration-base) var(--ui-ease-standard);
+  }
+
+  .card:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 0 0 1px var(--ui-color-border),
+        var(--ui-shadow-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card:hover,
+    .card:active {
+      transform: none;
+    }
+  }
+
+  .icon-tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--ui-radius-md);
+    color: var(--ui-color-primary-contrast);
+    background: var(--ui-gradient-primary);
+    box-shadow: 0 6px 16px var(--ui-color-primary-glow);
+  }
+
+  .body {
+    display: grid;
+    align-content: start;
+    gap: var(--ui-space-1);
+  }
+
+  strong {
+    font-size: var(--ui-font-size-title3);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text {
+    color: var(--ui-color-text-muted);
+    line-height: 1.45;
+  }
+
+  .meta {
+    margin-top: var(--ui-space-1);
+    color: var(--ui-color-primary-text);
+    font-size: var(--ui-font-size-footnote);
+    font-weight: 600;
+  }
+</style>

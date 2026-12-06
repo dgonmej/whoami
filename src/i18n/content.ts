@@ -32,24 +32,57 @@ export type TimelineItem = {
   current?: boolean;
 };
 
-const stack = [
-  { name: 'Angular', logo: 'angular.svg' },
-  { name: 'TypeScript', logo: 'typescript.svg' },
-  { name: 'JavaScript', logo: 'javascript.svg' },
-  { name: 'HTML5', logo: 'html.svg' },
-  { name: 'CSS3', logo: 'css.svg' },
-  { name: 'Sass', logo: 'sass.svg' },
-  { name: 'Tailwind CSS', logo: 'tailwindcss.svg' },
-  { name: 'Bootstrap', logo: 'bootstrap.svg' },
-  { name: 'jQuery', logo: 'jquery.svg' },
-  { name: 'PHP', logo: 'php.svg' },
-  { name: 'Laravel', logo: 'laravel.svg' },
-  { name: 'MySQL', logo: 'mysql.svg' },
-  { name: 'Git', logo: 'git.svg' },
-  { name: 'Docker', logo: 'docker.svg' },
-  { name: 'Ansible', logo: 'ansible.svg' },
-  { name: 'Nginx', logo: 'nginx.svg' },
-  { name: 'Apache', logo: 'apache.svg' },
+/**
+ * Tecnologías por especialidad (DG-72): la primera es en la que estoy especializado y se ve más grande.
+ * Los nombres de cada grupo, en cada idioma, están en content.{es,en}.stack.groups.
+ */
+type StackGroup = 'specialty' | 'ui' | 'backend' | 'infra' | 'also';
+const stack: { group: StackGroup; items: { name: string; logo: string }[] }[] = [
+  {
+    group: 'specialty',
+    items: [
+      { name: 'Angular', logo: 'angular.svg' },
+      { name: 'TypeScript', logo: 'typescript.svg' },
+      { name: 'JavaScript', logo: 'javascript.svg' },
+    ],
+  },
+  {
+    group: 'ui',
+    items: [
+      { name: 'Lit', logo: 'lit.svg' },
+      { name: 'Web Components', logo: 'webcomponents.svg' },
+      { name: 'HTML5', logo: 'html.svg' },
+      { name: 'CSS3', logo: 'css.svg' },
+      { name: 'Sass', logo: 'sass.svg' },
+      { name: 'Tailwind CSS', logo: 'tailwindcss.svg' },
+    ],
+  },
+  {
+    group: 'backend',
+    items: [
+      { name: '.NET', logo: 'dotnet.svg' },
+      { name: 'PHP', logo: 'php.svg' },
+      { name: 'Laravel', logo: 'laravel.svg' },
+      { name: 'MySQL', logo: 'mysql.svg' },
+    ],
+  },
+  {
+    group: 'infra',
+    items: [
+      { name: 'Git', logo: 'git.svg' },
+      { name: 'Docker', logo: 'docker.svg' },
+      { name: 'Nginx', logo: 'nginx.svg' },
+      { name: 'Ansible', logo: 'ansible.svg' },
+      { name: 'Apache', logo: 'apache.svg' },
+    ],
+  },
+  {
+    group: 'also',
+    items: [
+      { name: 'Bootstrap', logo: 'bootstrap.svg' },
+      { name: 'jQuery', logo: 'jquery.svg' },
+    ],
+  },
 ];
 
 type Social = { name: string; href: string; icon: 'github' | 'linkedin' | 'twitter' | 'mail' };
@@ -101,6 +134,13 @@ const es = {
     title: 'Mi día a día',
     intro: 'Las herramientas con las que trabajo cada día, y alguna con la que me peleo.',
     learning: 'Siempre aprendiendo',
+    groups: {
+      specialty: 'Mi especialidad',
+      ui: 'Interfaces y componentes',
+      backend: 'Backend e integración',
+      infra: 'Infraestructura y herramientas',
+      also: 'También he usado (y sobrevivido)',
+    },
   },
   hobbies: {
     title: 'Mis aficiones',
@@ -272,6 +312,13 @@ const en: Content = {
     title: 'My daily routine',
     intro: 'The tools I work with every day, and a few I wrestle with.',
     learning: 'Always learning',
+    groups: {
+      specialty: 'My specialty',
+      ui: 'Interfaces and components',
+      backend: 'Backend and integration',
+      infra: 'Infrastructure and tools',
+      also: 'Also used (and survived)',
+    },
   },
   hobbies: {
     title: 'My hobbies',

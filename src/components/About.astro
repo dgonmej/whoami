@@ -36,16 +36,21 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     <section class="panel stack" id="tecnologias" aria-labelledby="stack-title">
       <h2 id="stack-title" class="card-title">{t.stack.title}</h2>
       <p class="card-text">{t.stack.intro}</p>
-      <ul class="logos">
-        {
-          stack.map((tech) => (
-            <li>
-              <img src={`${base}/logos/${tech.logo}`} alt="" width="32" height="32" loading="lazy" />
-              <span>{tech.name}</span>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        stack.map(({ group, items }) => (
+          <div class:list={['group', { specialty: group === 'specialty' }]}>
+            <h3 class="group-title" id={`stack-${group}`}>{t.stack.groups[group]}</h3>
+            <ul class="logos" aria-labelledby={`stack-${group}`}>
+              {items.map((tech) => (
+                <li>
+                  <img src={`${base}/logos/${tech.logo}`} alt="" width="32" height="32" loading="lazy" />
+                  <span>{tech.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
       <p class="learning">
         <Icon name="code" size={18} />
         {t.stack.learning}
@@ -96,13 +101,48 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     line-height: var(--ui-line-height-body);
   }
 
+  .group {
+    margin: var(--ui-space-5) 0 0;
+  }
+
+  .group:last-of-type {
+    margin-bottom: var(--ui-space-6);
+  }
+
+  .group-title {
+    margin: 0 0 var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-footnote);
+    font-weight: 600;
+  }
+
   .logos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 84px), 1fr));
     gap: var(--ui-space-3);
-    margin: var(--ui-space-6) 0;
+    margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* La especialidad, más grande y con el tinte del acento: es lo primero que hay que ver */
+  .specialty .group-title {
+    color: var(--ui-color-primary-text);
+  }
+
+  .specialty .logos {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr));
+  }
+
+  .specialty .logos li {
+    padding-block: var(--ui-space-5) var(--ui-space-4);
+    background: var(--ui-color-primary-tint);
+    font-size: var(--ui-font-size-subheadline);
+  }
+
+  .specialty .logos img {
+    width: 40px;
+    height: 40px;
   }
 
   .logos li {

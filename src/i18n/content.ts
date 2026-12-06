@@ -68,7 +68,7 @@ export const email = api?.perfil?.email || 'hola@dgonmej.com';
 
 const es = {
   meta: {
-    title: 'Diego González | Quién soy',
+    title: 'Quién soy | Diego González',
     description:
       'Desarrollador frontend en Tenerife. Conoce mi trayectoria, las tecnologías con las que trabajo y lo que me gusta hacer.',
   },
@@ -213,7 +213,7 @@ type Content = typeof es;
 
 const en: Content = {
   meta: {
-    title: 'Diego González | Who am I?',
+    title: 'About me | Diego González',
     description:
       'Frontend developer in Tenerife. Learn about my journey, the technologies I work with and what I enjoy doing.',
   },

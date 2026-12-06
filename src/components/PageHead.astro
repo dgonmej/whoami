@@ -1,0 +1,40 @@
+---
+/* Cabecera de las páginas sueltas (En qué ando, Qué uso): título, entradilla y un detalle opcional debajo */
+interface Props {
+  title: string;
+  intro: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<header class="page-head">
+  <h1>{title}</h1>
+  <p>{intro}</p>
+  <slot />
+</header>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: var(--ui-space-3);
+    justify-items: start;
+    padding-block: calc(var(--ui-space-8) * 2) var(--ui-space-8);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--ui-font-family-display);
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: var(--ui-letter-spacing-tight);
+    line-height: 1.05;
+  }
+
+  p {
+    max-width: 36em;
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-title3);
+    line-height: 1.4;
+  }
+</style>

@@ -46,9 +46,24 @@ export type Etapa = Omit<Guardado<'trayectoria'>, Interno> & { id: number };
 /** Afición de whoami, con su foto */
 export type Aficion = Omit<Guardado<'aficiones'>, Interno | 'imagen'> & { id: number; imagen: ImagenPublica | null };
 
+/** Una línea de «En qué ando» */
+export type Ahora = Omit<Guardado<'ahora'>, Interno> & { id: number };
+
+/** Algo de «Qué uso» */
+export type Equipo = Omit<Guardado<'equipo'>, Interno> & { id: number };
+
 /** GET /api/publico/portfolio */
 export type ContenidoPortfolio = { perfil: Perfil | null; redes: RedPublica[]; proyectos: Proyecto[] };
 /** GET /api/publico/whoami */
-export type ContenidoWhoami = { perfil: Perfil | null; redes: RedPublica[]; trayectoria: Etapa[]; aficiones: Aficion[] };
+export type ContenidoWhoami = {
+  perfil: Perfil | null;
+  redes: RedPublica[];
+  trayectoria: Etapa[];
+  aficiones: Aficion[];
+  ahora: Ahora[];
+  /** Cuándo se cambió por última vez «En qué ando» (ISO), o null si está vacío */
+  ahoraActualizado: string | null;
+  equipo: Equipo[];
+};
 /** GET /api/publico/links */
 export type ContenidoLinks = { perfil: Perfil | null; redes: RedPublica[]; enlaces: Enlace[] };

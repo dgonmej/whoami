@@ -392,8 +392,10 @@ const layers = [
     transition-duration: 90ms;
   }
 
+  /* Encima de la ilustración y de su copia invisible (z-index 2), que si no tapa el botón y no deja pulsarlo */
   .gaze-button {
     position: absolute;
+    z-index: 3;
     right: var(--ui-space-4);
     bottom: var(--ui-space-4);
     display: inline-flex;
@@ -506,6 +508,7 @@ const layers = [
 
   .glass-tag {
     position: absolute;
+    z-index: 3;
     top: var(--ui-space-4);
     left: var(--ui-space-4);
     display: inline-flex;

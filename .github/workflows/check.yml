@@ -17,7 +17,7 @@ permissions:
 jobs:
   comprobar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Navegador para los tests (WebKit, el de Safari)
-        timeout-minutes: 8
+        timeout-minutes: 14
         run: |
           # apt-get corre como root y «timeout» no puede pararlo: si se queda vivo, bloquea el siguiente intento
           free_apt() { sudo pkill -x apt-get || true; for _ in {1..20}; do sudo pgrep -x 'apt-get|dpkg' >/dev/null || break; sleep 1; done; sudo dpkg --configure -a || true; }

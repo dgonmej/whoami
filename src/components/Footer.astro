@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
   <p class="copy">
     © {year}
     {pages.map((p) => <a href={p.href}>{p.label}</a>)}
-    <a href="https://dgonmej.com/legal/" hreflang="es">{locale === 'en' ? 'Legal & privacy' : 'Legal y privacidad'}</a>
+    <a href={locale === 'en' ? 'https://dgonmej.com/en/legal/' : 'https://dgonmej.com/legal/'}>{locale === 'en' ? 'Legal & privacy' : 'Legal y privacidad'}</a>
   </p>
 </footer>
 

@@ -104,7 +104,7 @@ const jsonLd = {
     </main>
     <Footer locale={locale} />
     <!-- Aviso de privacidad: sale una vez y enlaza a la página legal de dgonmej.com (DG-44) -->
-    <dgonmej-ui-cookie-notice href="https://dgonmej.com/legal/#cookies"></dgonmej-ui-cookie-notice>
+    <dgonmej-ui-cookie-notice href={`https://dgonmej.com/${locale === 'en' ? 'en/' : ''}legal/#cookies`}></dgonmej-ui-cookie-notice>
 
     <script>
       import 'dgonmej-ui';

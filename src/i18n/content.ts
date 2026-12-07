@@ -2,10 +2,11 @@
  * Contenido del sitio en cada idioma. Ambos idiomas comparten la misma estructura:
  * al anadir un texto en uno, anadirlo tambien en el otro.
  *
- * El perfil, las redes, la trayectoria, las aficiones, «En qué ando» y «Qué uso» salen de dgonmej-api (se editan en el panel,
+ * El perfil, las redes, la trayectoria, las aficiones, las tecnologías, «En qué ando» y «Qué uso» salen de dgonmej-api (se editan en el panel,
  * dgonmej.com/admin → Contenidos) y se leen al compilar (src/lib/api.ts); lo de aquí es el respaldo
- * si la API no responde. Los textos de la interfaz (menú, títulos, pie) y las tecnologías siguen aquí.
+ * si la API no responde. Los textos de la interfaz (menú, títulos, pie) siguen aquí.
  */
+import { createHash } from 'node:crypto';
 import { fetchContent, type ApiContent } from '../lib/api';
 
 const api = await fetchContent();
@@ -33,11 +34,11 @@ export type TimelineItem = {
 };
 
 /**
- * Tecnologías por especialidad (DG-72): la primera es en la que estoy especializado y se ve más grande.
- * Los nombres de cada grupo, en cada idioma, están en content.{es,en}.stack.groups.
+ * Tecnologías por especialidad (DG-72), de respaldo: se editan en el panel (DG-77). La primera es en la que estoy
+ * especializado y se ve más grande. Los nombres de cada grupo, en cada idioma, están en content.{es,en}.stack.groups.
  */
 type StackGroup = 'specialty' | 'ui' | 'backend' | 'infra' | 'also';
-const stack: { group: StackGroup; items: { name: string; logo: string }[] }[] = [
+const stackLocal: { group: StackGroup; items: { name: string; logo: string }[] }[] = [
   {
     group: 'specialty',
     items: [
@@ -498,6 +499,39 @@ if (api) {
   apply(en, api, true);
 }
 
+// ---------- Tecnologías ----------
+
+/** Logo de una tecnología: su ruta (desde la raíz de la web) y si toma el color del texto */
+export type StackItem = { name: string; logo: string; mono: boolean };
+export type StackGroupContent = { id: string; title: string; featured: boolean; items: StackItem[] };
+
+/** Logos de la API: nombre de archivo → SVG. Los publica src/pages/logos/[file].svg.ts */
+export const logoFiles = new Map<string, string>();
+
+function logoPath(svg: string) {
+  // El nombre sale del contenido: si cambia el logo, cambia la dirección y no se queda el viejo en la caché
+  const file = createHash('sha256').update(svg).digest('hex').slice(0, 16);
+  logoFiles.set(file, svg);
+  return `logos/${file}.svg`;
+}
+
+const stackFor = (locale: Locale): StackGroupContent[] =>
+  api?.tecnologias?.length
+    ? api.tecnologias.map((g) => ({
+        id: g.id,
+        title: locale === 'en' ? g.nombreEn || g.nombre : g.nombre,
+        featured: g.destacado,
+        items: g.tecnologias.map((x) => ({ name: x.nombre, logo: logoPath(x.logo), mono: x.logo.includes('currentColor') })),
+      }))
+    : stackLocal.map(({ group, items }) => ({
+        id: group,
+        title: (locale === 'en' ? en : es).stack.groups[group],
+        featured: group === 'specialty',
+        items: items.map((x) => ({ name: x.name, logo: `logos/${x.logo}`, mono: false })),
+      }));
+
+export const stack: Record<Locale, StackGroupContent[]> = { es: stackFor('es'), en: stackFor('en') };
+
 // ---------- «En qué ando» y «Qué uso» (solo de la API: sin ella, las páginas enseñan su estado vacío) ----------
 
 export type NowItem = { kind: (typeof nowKinds)[number]; text: string; href: string };
@@ -526,5 +560,3 @@ export const content: Record<Locale, Content> = { es, en };
 
 /** Texto de la etiqueta "Actualidad" del timeline segun el idioma. */
 export const currentLabel: Record<Locale, string> = { es: 'Actualidad', en: 'Present' };
-
-export { stack };

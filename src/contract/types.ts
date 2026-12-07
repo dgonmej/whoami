@@ -52,6 +52,12 @@ export type Ahora = Omit<Guardado<'ahora'>, Interno> & { id: number };
 /** Algo de «Qué uso» */
 export type Equipo = Omit<Guardado<'equipo'>, Interno> & { id: number };
 
+/** Tecnología de «Mi día a día», con su logo en SVG (ya limpio) */
+export type Tecnologia = Omit<Guardado<'tecnologias'>, Interno | 'grupoId'> & { id: number };
+
+/** Grupo de «Mi día a día» con sus tecnologías, en orden. Los que se quedan sin ninguna no llegan */
+export type GrupoTecnologias = Omit<Guardado<'grupos-tecnologias'>, Interno> & { id: string; tecnologias: Tecnologia[] };
+
 /** GET /api/publico/portfolio */
 export type ContenidoPortfolio = { perfil: Perfil | null; redes: RedPublica[]; proyectos: Proyecto[] };
 /** GET /api/publico/whoami */
@@ -64,6 +70,7 @@ export type ContenidoWhoami = {
   /** Cuándo se cambió por última vez «En qué ando» (ISO), o null si está vacío */
   ahoraActualizado: string | null;
   equipo: Equipo[];
+  tecnologias: GrupoTecnologias[];
 };
 /** GET /api/publico/links */
 export type ContenidoLinks = { perfil: Perfil | null; redes: RedPublica[]; enlaces: Enlace[] };

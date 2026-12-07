@@ -1,6 +1,6 @@
 /*
- * Contenido de dgonmej-api, leído al compilar (GET /api/publico/whoami): perfil, redes, trayectoria y
- * aficiones, en español e inglés. src/i18n/content.ts lo mezcla con sus textos; lo de ese archivo es
+ * Contenido de dgonmej-api, leído al compilar (GET /api/publico/whoami): perfil, redes, trayectoria,
+ * aficiones, tecnologías, «En qué ando» y «Qué uso», en español e inglés. src/i18n/content.ts lo mezcla con sus textos; lo de ese archivo es
  * el respaldo si la API no responde.
  * - CONTENT_API: dónde está la API (por defecto https://dgonmej.com); «off» para usar solo los datos locales.
  * - CONTENT_REQUIRED=1 (en GitHub Actions): si la API no responde, la compilación falla en vez de

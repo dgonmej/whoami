@@ -116,4 +116,19 @@ export const esquemas = {
     enlace: urlOpcional,
     ...publicable,
   }),
+  'grupos-tecnologias': z.object({
+    id: slug.optional(),
+    nombre: texto(80),
+    nombreEn: opcional(80),
+    /** Sus tecnologías se ven más grandes */
+    destacado: z.boolean().default(false),
+    orden: publicable.orden,
+  }),
+  tecnologias: z.object({
+    nombre: texto(60),
+    grupoId: z.string('Elige el grupo').min(1, 'Elige el grupo').max(80),
+    /** El SVG del logo. La API lo limpia al guardarlo; con «currentColor», toma el color del texto */
+    logo: z.string('Elige un logo').trim().min(1, 'Elige un logo').max(50_000, 'El logo pesa demasiado: el máximo son 50 KB'),
+    ...publicable,
+  }),
 };

@@ -37,13 +37,17 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
       <h2 id="stack-title" class="card-title">{t.stack.title}</h2>
       <p class="card-text">{t.stack.intro}</p>
       {
-        stack.map(({ group, items }) => (
-          <div class:list={['group', { specialty: group === 'specialty' }]}>
-            <h3 class="group-title" id={`stack-${group}`}>{t.stack.groups[group]}</h3>
-            <ul class="logos" aria-labelledby={`stack-${group}`}>
+        stack[locale].map(({ id, title, featured, items }) => (
+          <div class:list={['group', { specialty: featured }]}>
+            <h3 class="group-title" id={`stack-${id}`}>{title}</h3>
+            <ul class="logos" aria-labelledby={`stack-${id}`}>
               {items.map((tech) => (
                 <li>
-                  <img src={`${base}/logos/${tech.logo}`} alt="" width="32" height="32" loading="lazy" />
+                  {tech.mono ? (
+                    <span class="logo mono" style={`--logo: url("${base}/${tech.logo}")`} aria-hidden="true" />
+                  ) : (
+                    <img class="logo" src={`${base}/${tech.logo}`} alt="" width="32" height="32" loading="lazy" />
+                  )}
                   <span>{tech.name}</span>
                 </li>
               ))}
@@ -140,7 +144,7 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     font-size: var(--ui-font-size-subheadline);
   }
 
-  .specialty .logos img {
+  .specialty .logo {
     width: 40px;
     height: 40px;
   }
@@ -164,10 +168,17 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     }
   }
 
-  .logos img {
+  .logo {
     width: 32px;
     height: 32px;
     object-fit: contain;
+  }
+
+  /* Logos negros o blancos: se pintan con el color del texto para que se vean en claro y en oscuro */
+  .logo.mono {
+    background: var(--ui-color-text);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
   }
 
   .learning {

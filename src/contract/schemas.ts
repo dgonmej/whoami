@@ -34,6 +34,7 @@ export const esquemas = {
     bio: opcional(240),
     bioEn: opcional(240),
     resumen: opcional(400),
+    resumenEn: opcional(400),
     sobreMi: textoLargo(2000),
     sobreMiEn: textoLargo(2000),
     sobreMiEtiquetas: lista(6, 30),
@@ -59,15 +60,36 @@ export const esquemas = {
     id: slug.optional(),
     nombre: texto(80),
     tipo: opcional(40),
+    tipoEn: opcional(40),
     descripcion: opcional(400),
+    descripcionEn: opcional(400),
     url,
     repo: urlOpcional,
     npm: urlOpcional,
     capturaClara: imagen,
     capturaOscura: imagen,
+    /** Texto alternativo de las capturas en inglés */
+    altEn: opcional(300),
     tecnologias: lista(10, 30),
     /** Página del proyecto en dgonmej.com (Markdown): si está vacío, el proyecto no tiene página propia */
     detalle: textoLargo(20000),
+    /** La misma página en inglés: si está vacío, el proyecto solo tiene página en español */
+    detalleEn: textoLargo(20000),
+    ...publicable,
+  }),
+  trabajos: z.object({
+    id: slug.optional(),
+    nombre: texto(80),
+    tipo: opcional(60),
+    tipoEn: opcional(60),
+    /** Para qué empresa: los que llevan la misma salen juntos en dgonmej.com */
+    empresa: texto(80),
+    periodo: opcional(40),
+    descripcion: texto(600),
+    descripcionEn: opcional(600),
+    /** Vacía si la web ya no existe */
+    url: urlOpcional,
+    tecnologias: lista(10, 30),
     ...publicable,
   }),
   enlaces: z.object({

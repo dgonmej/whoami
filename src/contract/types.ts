@@ -24,7 +24,7 @@ export type ImagenPublica = {
   srcset: { ancho: number; url: string }[];
 };
 
-/** Quién soy: lo comparten las tres webs (los campos «En», en inglés, los usa whoami) */
+/** Quién soy: lo comparten las tres webs (los campos «En», en inglés, los usan whoami y portfolio) */
 export type Perfil = Omit<Guardado<'perfil'>, 'id'> & { id: string };
 
 /** Una red social, con su nombre visible y su dirección ya formada */
@@ -36,6 +36,9 @@ export type Proyecto = Omit<Guardado<'proyectos'>, Interno | 'capturaClara' | 'c
   capturaClara: ImagenPublica | null;
   capturaOscura: ImagenPublica | null;
 };
+
+/** Trabajo hecho para una empresa, en dgonmej.com (los proyectos son los propios) */
+export type Trabajo = Omit<Guardado<'trabajos'>, Interno> & { id: string };
 
 /** Enlace destacado de links */
 export type Enlace = Omit<Guardado<'enlaces'>, Interno> & { id: string };
@@ -59,7 +62,7 @@ export type Tecnologia = Omit<Guardado<'tecnologias'>, Interno | 'grupoId'> & { 
 export type GrupoTecnologias = Omit<Guardado<'grupos-tecnologias'>, Interno> & { id: string; tecnologias: Tecnologia[] };
 
 /** GET /api/publico/portfolio */
-export type ContenidoPortfolio = { perfil: Perfil | null; redes: RedPublica[]; proyectos: Proyecto[] };
+export type ContenidoPortfolio = { perfil: Perfil | null; redes: RedPublica[]; proyectos: Proyecto[]; trabajos: Trabajo[] };
 /** GET /api/publico/whoami */
 export type ContenidoWhoami = {
   perfil: Perfil | null;

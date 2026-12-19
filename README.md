@@ -45,6 +45,8 @@ Se publica en el servidor propio, servido por nginx desde `/srv/apps/whoami`, de
 
 Se despliega sola con GitHub Actions (`.github/workflows/deploy.yml`): con cada push a `main`, cuando cambia su contenido en el panel de dgonmej.com (la API avisa al repo) o a mano desde la pestaña Actions. Sube `dist/` con `rsync` al usuario `autodeployer` del servidor, que solo puede escribir en `/srv/apps/whoami`.
 
+La configuración de nginx (ya con el certificado de Certbot) y sus cabeceras de seguridad están en `deploy/`. Es una copia: si cambia en el servidor, se actualiza aquí.
+
 A mano, si hace falta:
 
 ```bash

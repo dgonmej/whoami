@@ -18,6 +18,10 @@ export type TipoRed = (typeof tiposRed)[number];
 /** Iconos de Lucide que entienden links (src/components/Icon.astro) y el panel (admin/src/link-icons.ts) */
 export const iconosEnlace = ['link', 'globe', 'code', 'braces', 'mail', 'map-pin', 'radio', 'star', 'rocket', 'music', 'briefcase', 'user', 'heart'] as const;
 
+/** Permiso de una foto de la biblioteca (CV-01): propia, cedida por alguien, de una fuente publicada o sin saber */
+export const licenciasFoto = ['propia', 'cedida', 'fuente', 'desconocida'] as const;
+export type LicenciaFoto = (typeof licenciasFoto)[number];
+
 export const tiposTrayectoria = ['formacion', 'trabajo', 'viaje'] as const;
 
 /** Apartados de «En qué ando» (whoami, DG-43), en el orden en que salen */

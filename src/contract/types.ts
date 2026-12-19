@@ -1,12 +1,12 @@
 // Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contrato» en dgonmej-api.
 /*
- * Tipos de lo que devuelven las rutas públicas (/api/publico/portfolio, /whoami y /links), sacados de los
+ * Tipos de lo que devuelven las rutas públicas (/api/publico/portfolio, /whoami, /links y /albumes/:id), sacados de los
  * esquemas (schemas.ts). La API los cumple (routes/public.ts) y las webs los usan con su copia del
  * contrato: si cambia un campo, la API o la web dejan de compilar donde se usa. Parte del contrato (ver README.md).
  */
 import type { z } from 'zod';
 import type { esquemas } from './schemas.ts';
-import type { TipoRed } from './catalogs.ts';
+import type { LicenciaFoto, TipoRed } from './catalogs.ts';
 
 type Contenido = keyof typeof esquemas;
 type Guardado<C extends Contenido> = z.output<(typeof esquemas)[C]>;
@@ -77,3 +77,48 @@ export type ContenidoWhoami = {
 };
 /** GET /api/publico/links */
 export type ContenidoLinks = { perfil: Perfil | null; redes: RedPublica[]; enlaces: Enlace[] };
+
+/**
+ * Una foto de la biblioteca (CV-01) en un ancho, en AVIF y WebP. Las rutas son relativas
+ * (/api/fotos/{id}-{ancho}.avif): cada web las sirve desde su propio dominio pasando /api/fotos/ a la
+ * API, así valen su CSP (img-src 'self') y, en los álbumes privados, la cookie de su acceso.
+ */
+export type VarianteFoto = { ancho: number; avif: string; webp: string };
+
+/** Foto de un álbum, con sus datos de autoría y su punto de enfoque */
+export type FotoPublica = {
+  id: string;
+  titulo: string;
+  /** Texto alternativo: qué se ve en la foto */
+  alt: string;
+  /** Autor o crédito: «archivo familiar», «María Pérez»... */
+  autor: string;
+  licencia: LicenciaFoto;
+  /** «Cedida por María», «CC BY 4.0»... */
+  licenciaDetalle: string;
+  /** Dónde se publicó, si viene de una fuente */
+  fuenteUrl: string;
+  /** Como se escribe en el pie: «1972», «hacia 1970» */
+  fecha: string;
+  anio: number | null;
+  lugar: string;
+  /** Pie ya formado: «Barcas varadas, hacia 1970. Foto: archivo familiar.» */
+  pie: string;
+  /** Medidas del ancho mayor */
+  ancho: number;
+  alto: number;
+  /** Punto de enfoque en % desde arriba a la izquierda */
+  enfoque: { x: number; y: number };
+  /**
+   * Zona importante (las caras, lo que no se puede cortar) en % desde arriba a la izquierda. Sirve para saber si
+   * un recorte la deja entera: si no, mejor enseñar la foto completa.
+   */
+  zona: { izquierda: number; arriba: number; derecha: number; abajo: number };
+  /** El enfoque listo para object-position: «50% 30%» */
+  posicion: string;
+  /** De menor a mayor */
+  variantes: VarianteFoto[];
+};
+
+/** GET /api/publico/albumes/:id. Los privados solo llegan con la cookie de su acceso o con sesión o token */
+export type AlbumPublico = { id: string; nombre: string; descripcion: string; privado: boolean; fotos: FotoPublica[] };

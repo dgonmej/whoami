@@ -51,7 +51,8 @@ A mano, si hace falta:
 
 ```bash
 npm run build
-rsync -rl --delete dist/ sandbox:/srv/apps/whoami/   # sin -a: no toca los permisos del grupo webs
+rsync -rl --exclude '*.html' dist/ sandbox:/srv/apps/whoami/   # primero los archivos; sin -a: no toca los permisos del grupo webs
+rsync -rl --delete-after dist/ sandbox:/srv/apps/whoami/       # después las páginas, y al final se borra lo antiguo
 ```
 
 ## Créditos

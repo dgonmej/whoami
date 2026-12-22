@@ -95,10 +95,10 @@ const socialsLocal: Social[] = [
 const icons: Record<string, Social['icon']> = { github: 'github', linkedin: 'linkedin', x: 'twitter', email: 'mail' };
 
 export const socials: Social[] = api
-  ? api.redes.filter((r) => r.url && r.red in icons).map((r) => ({ name: r.red === 'x' ? 'X (Twitter)' : r.nombre, href: r.url, icon: icons[r.red] }))
+  ? api.socials.filter((r) => r.url && r.network in icons).map((r) => ({ name: r.network === 'x' ? 'X (Twitter)' : r.name, href: r.url, icon: icons[r.network] }))
   : socialsLocal;
 
-export const email = api?.perfil?.email || 'hola@dgonmej.com';
+export const email = api?.profile?.email || 'hola@dgonmej.com';
 
 const es = {
   meta: {
@@ -248,7 +248,7 @@ const es = {
     intro: 'Lo que tengo entre manos ahora mismo. Si me preguntas dentro de un mes, seguramente sea otra cosa.',
     updated: 'Actualizado el',
     empty: 'Ahora mismo no hay nada apuntado. O estoy de vacaciones o se me ha olvidado actualizarlo.',
-    groups: { trabajando: 'Trabajando en', aprendiendo: 'Aprendiendo', leyendo: 'Leyendo', escuchando: 'Escuchando', otros: 'Y además' },
+    groups: { working: 'Trabajando en', learning: 'Aprendiendo', reading: 'Leyendo', listening: 'Escuchando', other: 'Y además' },
     about: 'Es una página «now», una idea de Derek Sivers:',
     aboutLink: 'qué es esto',
   },
@@ -257,7 +257,7 @@ const es = {
     description: 'El equipo, el editor y las apps con las que trabaja Diego González cada día.',
     intro: 'El equipo, el editor y las apps con las que trabajo. Nadie me paga por recomendarlas (ojalá).',
     empty: 'Todavía estoy haciendo inventario. Vuelve dentro de unos días.',
-    groups: { equipo: 'Equipo', desarrollo: 'Desarrollo', apps: 'Apps', servicios: 'Servicios' },
+    groups: { gear: 'Equipo', development: 'Desarrollo', apps: 'Apps', services: 'Servicios' },
   },
   more: {
     title: 'Y fuera del currículum',
@@ -426,7 +426,7 @@ const en: Content = {
     intro: "What I'm up to right now. Ask me again in a month and it'll probably be something else.",
     updated: 'Updated on',
     empty: "Nothing written down right now. Either I'm on holiday or I forgot to update it.",
-    groups: { trabajando: 'Working on', aprendiendo: 'Learning', leyendo: 'Reading', escuchando: 'Listening to', otros: 'Also' },
+    groups: { working: 'Working on', learning: 'Learning', reading: 'Reading', listening: 'Listening to', other: 'Also' },
     about: 'This is a "now" page, an idea by Derek Sivers:',
     aboutLink: 'what is this',
   },
@@ -435,7 +435,7 @@ const en: Content = {
     description: 'The hardware, editor and apps Diego González works with every day.',
     intro: "The hardware, editor and apps I work with. Nobody pays me to recommend them (I wish).",
     empty: "I'm still taking stock. Check back in a few days.",
-    groups: { equipo: 'Hardware', desarrollo: 'Development', apps: 'Apps', servicios: 'Services' },
+    groups: { gear: 'Hardware', development: 'Development', apps: 'Apps', services: 'Services' },
   },
   more: {
     title: 'Beyond the CV',
@@ -456,40 +456,40 @@ const en: Content = {
 
 // ---------- Lo de la API encima de lo local ----------
 
-const kinds = { formacion: 'education', trabajo: 'work', viaje: 'travel' } as const;
+const kinds = { education: 'education', job: 'work', trip: 'travel' } as const;
 const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 function apply(t: Content, data: ApiContent, english: boolean) {
   const pick = (es: string, en: string) => (english ? en || es : es);
-  const p = data.perfil;
+  const p = data.profile;
   if (p) {
-    t.hero.role = pick(p.titular, p.titularEn) || t.hero.role;
-    t.hero.location = pick(p.ubicacion, p.ubicacionEn) || t.hero.location;
+    t.hero.role = pick(p.headline, p.headlineEn) || t.hero.role;
+    t.hero.location = pick(p.location, p.locationEn) || t.hero.location;
     t.hero.bio = pick(p.bio, p.bioEn) || t.hero.bio;
-    t.about.text = pick(p.sobreMi, p.sobreMiEn) || t.about.text;
-    const tags = english && p.sobreMiEtiquetasEn.length ? p.sobreMiEtiquetasEn : p.sobreMiEtiquetas;
+    t.about.text = pick(p.about, p.aboutEn) || t.about.text;
+    const tags = english && p.aboutTagsEn.length ? p.aboutTagsEn : p.aboutTags;
     if (tags.length) t.about.tags = tags;
-    t.contact.text = pick(p.contacto, p.contactoEn) || t.contact.text;
+    t.contact.text = pick(p.contact, p.contactEn) || t.contact.text;
   }
-  if (data.trayectoria.length) {
-    t.journey.items = data.trayectoria.map((e) => ({
-      kind: kinds[e.tipo],
-      period: e.periodo,
-      title: pick(e.titulo, e.tituloEn),
-      description: pick(e.descripcion, e.descripcionEn),
-      highlights: english && e.puntosEn.length ? e.puntosEn : e.puntos,
-      ...(e.enlaces.length ? { links: e.enlaces.map((href) => ({ label: domainOf(href), href })) } : {}),
-      ...(e.actual ? { current: true } : {}),
+  if (data.journey.length) {
+    t.journey.items = data.journey.map((e) => ({
+      kind: kinds[e.type],
+      period: e.period,
+      title: pick(e.title, e.titleEn),
+      description: pick(e.description, e.descriptionEn),
+      highlights: english && e.pointsEn.length ? e.pointsEn : e.points,
+      ...(e.links.length ? { links: e.links.map((href) => ({ label: domainOf(href), href })) } : {}),
+      ...(e.current ? { current: true } : {}),
     }));
   }
-  const hobbies = data.aficiones.filter((a) => a.imagen);
+  const hobbies = data.hobbies.filter((a) => a.image);
   if (hobbies.length) {
     t.hobbies.items = hobbies.map((a) => ({
-      place: a.lugar,
-      image: { src: a.imagen!.url, width: a.imagen!.ancho, height: a.imagen!.alto },
-      alt: english ? a.altEn || a.imagen!.alt : a.imagen!.alt,
-      text: pick(a.texto, a.textoEn),
-      tags: english && a.etiquetasEn.length ? a.etiquetasEn : a.etiquetas,
+      place: a.place,
+      image: { src: a.image!.url, width: a.image!.width, height: a.image!.height },
+      alt: english ? a.altEn || a.image!.alt : a.image!.alt,
+      text: pick(a.text, a.textEn),
+      tags: english && a.labelsEn.length ? a.labelsEn : a.labels,
     }));
   }
 }
@@ -516,12 +516,12 @@ function logoPath(svg: string) {
 }
 
 const stackFor = (locale: Locale): StackGroupContent[] =>
-  api?.tecnologias?.length
-    ? api.tecnologias.map((g) => ({
+  api?.technologies?.length
+    ? api.technologies.map((g) => ({
         id: g.id,
-        title: locale === 'en' ? g.nombreEn || g.nombre : g.nombre,
-        featured: g.destacado,
-        items: g.tecnologias.map((x) => ({ name: x.nombre, logo: logoPath(x.logo), mono: x.logo.includes('currentColor') })),
+        title: locale === 'en' ? g.nameEn || g.name : g.name,
+        featured: g.featured,
+        items: g.technologies.map((x) => ({ name: x.name, logo: logoPath(x.logo), mono: x.logo.includes('currentColor') })),
       }))
     : stackLocal.map(({ group, items }) => ({
         id: group,
@@ -536,18 +536,18 @@ export const stack: Record<Locale, StackGroupContent[]> = { es: stackFor('es'), 
 
 export type NowItem = { kind: (typeof nowKinds)[number]; text: string; href: string };
 export type UsesItem = { category: (typeof usesCategories)[number]; name: string; description: string; href: string };
-export const nowKinds = ['trabajando', 'aprendiendo', 'leyendo', 'escuchando', 'otros'] as const;
-export const usesCategories = ['equipo', 'desarrollo', 'apps', 'servicios'] as const;
+export const nowKinds = ['working', 'learning', 'reading', 'listening', 'other'] as const;
+export const usesCategories = ['gear', 'development', 'apps', 'services'] as const;
 
 const nowFor = (english: boolean): NowItem[] =>
-  (api?.ahora ?? []).map((a) => ({ kind: a.tipo, text: english ? a.textoEn || a.texto : a.texto, href: a.enlace }));
+  (api?.now ?? []).map((a) => ({ kind: a.type, text: english ? a.textEn || a.text : a.text, href: a.link }));
 const usesFor = (english: boolean): UsesItem[] =>
-  (api?.equipo ?? []).map((e) => ({ category: e.categoria, name: e.nombre, description: english ? e.descripcionEn || e.descripcion : e.descripcion, href: e.enlace }));
+  (api?.gear ?? []).map((e) => ({ category: e.category, name: e.name, description: english ? e.descriptionEn || e.description : e.description, href: e.link }));
 
 export const now: Record<Locale, NowItem[]> = { es: nowFor(false), en: nowFor(true) };
 export const uses: Record<Locale, UsesItem[]> = { es: usesFor(false), en: usesFor(true) };
 /** Fecha del último cambio de «En qué ando» (ISO), o null */
-export const nowUpdated = api?.ahoraActualizado ?? null;
+export const nowUpdated = api?.nowUpdated ?? null;
 
 /** Rutas de cada página en los dos idiomas (sin la barra inicial; '' es el inicio) */
 export const routes = {

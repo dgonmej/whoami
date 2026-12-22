@@ -1,8 +1,8 @@
-// Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en dgonmej-api.
+// Copy of dgonmej-api/api/src/contract: not edited here, it is updated with «npm run contract» in dgonmej-api.
 /*
- * Tipos de lo que devuelven las rutas públicas (/api/public/portfolio, /whoami, /links y /albumes/:id), sacados de los
- * esquemas (schemas.ts). La API los cumple (routes/public.ts) y las webs los usan con su copia del
- * contrato: si cambia un campo, la API o la web dejan de compilar donde se usa. Parte del contrato (ver README.md).
+ * Types of what the public routes return (/api/public/portfolio, /whoami, /links and /albums/:id), taken from the
+ * schemas (schemas.ts). The API complies with them (routes/public.ts) and the websites use them with their copy of the
+ * contract: if a field changes, the API or the website stops compiling where it's used. Part of the contract (see README.md).
  */
 import type { z } from 'zod';
 import type { schemas } from './schemas.ts';
@@ -10,10 +10,10 @@ import type { PhotoLicense, SocialType } from './catalogs.ts';
 
 type Content = keyof typeof schemas;
 type Stored<C extends Content> = z.output<(typeof schemas)[C]>;
-/** Lo que no sale en las webs: el orden ya viene aplicado y solo llega lo publicado */
+/** What doesn't appear on the websites: the order is already applied and only what's published arrives */
 type Internal = 'id' | 'position' | 'published';
 
-/** Imagen subida, con la dirección completa de cada ancho (/media/{id}-{width}.webp) y la del mayor */
+/** Uploaded image, with the full address of each width (/media/{id}-{width}.webp) and that of the largest */
 export type PublicImage = {
   id: string;
   alt: string;
@@ -24,41 +24,41 @@ export type PublicImage = {
   srcset: { width: number; url: string }[];
 };
 
-/** Quién soy: lo comparten las tres webs (los campos «En», en inglés, los usan whoami y portfolio) */
+/** About me: shared by the three websites (the «En» fields, in English, are used by whoami and portfolio) */
 export type Profile = Omit<Stored<'profile'>, 'id'> & { id: string };
 
-/** Una red social, con su nombre visible y su dirección ya formada */
+/** A social network, with its visible name and its address already formed */
 export type PublicSocial = { id: string; network: SocialType; name: string; handle: string; url: string };
 
-/** Proyecto de dgonmej.com, con las capturas en claro y oscuro */
+/** dgonmej.com project, with the screenshots in light and dark */
 export type Project = Omit<Stored<'projects'>, Internal | 'screenshotLight' | 'screenshotDark'> & {
   id: string;
   screenshotLight: PublicImage | null;
   screenshotDark: PublicImage | null;
 };
 
-/** Trabajo hecho para una empresa, en dgonmej.com (los proyectos son los propios) */
+/** Work done for a company, on dgonmej.com (the projects are the personal ones) */
 export type Job = Omit<Stored<'jobs'>, Internal> & { id: string };
 
-/** Enlace destacado de links */
+/** Featured link of links */
 export type Link = Omit<Stored<'links'>, Internal> & { id: string };
 
-/** Etapa de la trayectoria de whoami */
+/** Stage of the whoami journey */
 export type Stage = Omit<Stored<'journey'>, Internal> & { id: number };
 
-/** Afición de whoami, con su foto */
+/** whoami hobby, with its photo */
 export type Hobby = Omit<Stored<'hobbies'>, Internal | 'image'> & { id: number; image: PublicImage | null };
 
-/** Una línea de «En qué ando» */
+/** A line of «En qué ando» */
 export type Now = Omit<Stored<'now'>, Internal> & { id: number };
 
-/** Algo de «Qué uso» */
+/** Something from «Qué uso» */
 export type Gear = Omit<Stored<'gear'>, Internal> & { id: number };
 
-/** Tecnología de «Mi día a día», con su logo en SVG (ya limpio) */
+/** Technology from «Mi día a día», with its SVG logo (already cleaned) */
 export type Technology = Omit<Stored<'technologies'>, Internal | 'groupId'> & { id: number };
 
-/** Grupo de «Mi día a día» con sus tecnologías, en orden. Los que se quedan sin ninguna no llegan */
+/** «Mi día a día» group with its technologies, in order. Those left with none don't arrive */
 export type TechGroup = Omit<Stored<'tech-groups'>, Internal> & { id: string; technologies: Technology[] };
 
 /** GET /api/public/portfolio */
@@ -70,7 +70,7 @@ export type WhoamiContent = {
   journey: Stage[];
   hobbies: Hobby[];
   now: Now[];
-  /** Cuándo se cambió por última vez «En qué ando» (ISO), o null si está vacío */
+  /** When «En qué ando» was last changed (ISO), or null if it's empty */
   nowUpdated: string | null;
   gear: Gear[];
   technologies: TechGroup[];
@@ -79,46 +79,46 @@ export type WhoamiContent = {
 export type LinksContent = { profile: Profile | null; socials: PublicSocial[]; links: Link[] };
 
 /**
- * Una foto de la biblioteca (CV-01) en un ancho, en AVIF y WebP. Las rutas son relativas
- * (/api/photos/{id}-{width}.avif): cada web las sirve desde su propio dominio pasando /api/photos/ a la
- * API, así valen su CSP (img-src 'self') y, en los álbumes privados, la cookie de su acceso.
+ * A library photo (CV-01) at one width, in AVIF and WebP. The paths are relative
+ * (/api/photos/{id}-{width}.avif): each website serves them from its own domain by passing /api/photos/ to the
+ * API, so their CSP (img-src 'self') and, in private albums, their access cookie hold.
  */
 export type PhotoVariant = { width: number; avif: string; webp: string };
 
-/** Foto de un álbum, con sus datos de autoría y su punto de enfoque */
+/** An album photo, with its authorship details and its focus point */
 export type PublicPhoto = {
   id: string;
   title: string;
-  /** Texto alternativo: qué se ve en la foto */
+  /** Alt text: what is seen in the photo */
   alt: string;
-  /** Autor o crédito: «archivo familiar», «María Pérez»... */
+  /** Author or credit: «archivo familiar», «María Pérez»... */
   author: string;
   license: PhotoLicense;
   /** «Cedida por María», «CC BY 4.0»... */
   licenseDetail: string;
-  /** Dónde se publicó, si viene de una fuente */
+  /** Where it was published, if it comes from a source */
   sourceUrl: string;
-  /** Como se escribe en el pie: «1972», «hacia 1970» */
+  /** As written in the caption: «1972», «hacia 1970» */
   date: string;
   year: number | null;
   place: string;
-  /** Pie ya formado: «Barcas varadas, hacia 1970. Foto: archivo familiar.» */
+  /** Caption already formed: «Barcas varadas, hacia 1970. Foto: archivo familiar.» */
   caption: string;
-  /** Medidas del ancho mayor */
+  /** Size of the largest width */
   width: number;
   height: number;
-  /** Punto de enfoque en % desde arriba a la izquierda */
+  /** Focus point in % from the top left */
   focus: { x: number; y: number };
   /**
-   * Zona importante (las caras, lo que no se puede cortar) en % desde arriba a la izquierda. Sirve para saber si
-   * un recorte la deja entera: si no, mejor enseñar la foto completa.
+   * Important area (faces, what can't be cut) in % from the top left. Used to know whether
+   * a crop leaves it whole: if not, better to show the full photo.
    */
   crop: { left: number; top: number; right: number; bottom: number };
-  /** El enfoque listo para object-position: «50% 30%» */
+  /** The focus ready for object-position: «50% 30%» */
   objectPosition: string;
-  /** De menor a mayor */
+  /** From smallest to largest */
   variants: PhotoVariant[];
 };
 
-/** GET /api/public/albums/:id. Los privados solo llegan con la cookie de su acceso o con sesión o token */
+/** GET /api/public/albums/:id. Private ones only arrive with their access cookie or with a session or token */
 export type PublicAlbum = { id: string; name: string; description: string; private: boolean; photos: PublicPhoto[] };

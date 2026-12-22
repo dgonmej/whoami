@@ -1,7 +1,7 @@
-// Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en dgonmej-api.
+// Copy of dgonmej-api/api/src/contract: not edited here, it is updated with «npm run contract» in dgonmej-api.
 /*
- * Cómo se valida lo que llega del panel para cada contenido de las webs (zod). Lo usa la API
- * (resources.ts) y de aquí salen los tipos de lo que reciben las webs (types.ts). Parte del contrato (ver README.md).
+ * How what comes from the panel is validated for each piece of website content (zod). Used by the API
+ * (resources.ts) and the types of what the websites receive come from here (types.ts). Part of the contract (see README.md).
  */
 import { z } from 'zod';
 import { socialCatalog, gearCategories, linkIcons, nowTypes, socialTypes, journeyTypes, sites } from './catalogs.ts';
@@ -16,11 +16,11 @@ const longText = (max: number) => z.string().trim().max(max, `Máximo ${max} car
 const url = z.url('Dirección web no válida').max(255);
 const optionalUrl = z.union([z.literal(''), url]).default('');
 const list = (max: number, largo = 60) => z.array(z.string().trim().min(1).max(largo, `Máximo ${largo} caracteres`)).max(max, `Máximo ${max}`).default([]);
-/** Imagen ya subida (POST /api/admin/images) y su texto alternativo */
+/** Image already uploaded (POST /api/admin/images) and its alt text */
 const image = z.object({ id: z.string().length(24), alt: z.string().trim().max(300, 'Máximo 300 caracteres') }).nullable().default(null);
 const publishable = { position: z.number().int().default(0), published: z.boolean().default(true) };
 
-/** Un esquema por contenido, con el nombre que lleva en la URL (/api/admin/{nombre}) */
+/** One schema per piece of content, with the name it has in the URL (/api/admin/{name}) */
 export const schemas = {
   profile: z.object({
     id: slug.optional(),
@@ -68,12 +68,12 @@ export const schemas = {
     npm: optionalUrl,
     screenshotLight: image,
     screenshotDark: image,
-    /** Texto alternativo de las capturas en inglés */
+    /** Alt text of the screenshots in English */
     altEn: optional(300),
     technologies: list(10, 30),
-    /** Página del proyecto en dgonmej.com (Markdown): si está vacío, el proyecto no tiene página propia */
+    /** Project page on dgonmej.com (Markdown): if it's empty, the project has no page of its own */
     detail: longText(20000),
-    /** La misma página en inglés: si está vacío, el proyecto solo tiene página en español */
+    /** The same page in English: if it's empty, the project only has a page in Spanish */
     detailEn: longText(20000),
     ...publishable,
   }),
@@ -82,12 +82,12 @@ export const schemas = {
     name: text(80),
     type: optional(60),
     typeEn: optional(60),
-    /** Para qué empresa: los que llevan la misma salen juntos en dgonmej.com */
+    /** For which company: those with the same one appear together on dgonmej.com */
     company: text(80),
     period: optional(40),
     description: text(600),
     descriptionEn: optional(600),
-    /** Vacía si la web ya no existe */
+    /** Empty if the website no longer exists */
     url: optionalUrl,
     technologies: list(10, 30),
     ...publishable,
@@ -142,14 +142,14 @@ export const schemas = {
     id: slug.optional(),
     name: text(80),
     nameEn: optional(80),
-    /** Sus tecnologías se ven más grandes */
+    /** Its technologies are shown bigger */
     featured: z.boolean().default(false),
     position: publishable.position,
   }),
   technologies: z.object({
     name: text(60),
     groupId: z.string('Elige el grupo').min(1, 'Elige el grupo').max(80),
-    /** El SVG del logo. La API lo limpia al guardarlo; con «currentColor», toma el color del texto */
+    /** The logo's SVG. The API cleans it on saving; with «currentColor», it takes the text colour */
     logo: z.string('Elige un logo').trim().min(1, 'Elige un logo').max(50_000, 'El logo pesa demasiado: el máximo son 50 KB'),
     ...publishable,
   }),

@@ -19,7 +19,7 @@ const items = uses[locale];
 const groups = usesCategories
   .map((category) => ({ category, label: t.groups[category], items: items.filter((i) => i.category === category) }))
   .filter((g) => g.items.length);
-const icons = { equipo: 'laptop', desarrollo: 'code', apps: 'layout-grid', servicios: 'cloud' } as const;
+const icons = { gear: 'laptop', development: 'code', apps: 'layout-grid', services: 'cloud' } as const;
 ---
 
 <Layout locale={locale} paths={routes.uses} title={`${t.title} | Diego González`} description={t.description}>

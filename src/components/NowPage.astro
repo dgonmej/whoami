@@ -18,7 +18,7 @@ const { locale } = Astro.props;
 const t = content[locale].now;
 const items = now[locale];
 const groups = nowKinds.map((kind) => ({ kind, label: t.groups[kind], items: items.filter((i) => i.kind === kind) })).filter((g) => g.items.length);
-const icons = { trabajando: 'briefcase', aprendiendo: 'lightbulb', leyendo: 'book-open', escuchando: 'headphones', otros: 'plus' } as const;
+const icons = { working: 'briefcase', learning: 'lightbulb', reading: 'book-open', listening: 'headphones', other: 'plus' } as const;
 const updated = nowUpdated ? new Date(nowUpdated) : null;
 const fresh = updated ? Date.now() - updated.getTime() < 45 * 86_400_000 : false;
 const date = updated

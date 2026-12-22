@@ -1,156 +1,156 @@
-// Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contrato» en dgonmej-api.
+// Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en dgonmej-api.
 /*
  * Cómo se valida lo que llega del panel para cada contenido de las webs (zod). Lo usa la API
  * (resources.ts) y de aquí salen los tipos de lo que reciben las webs (types.ts). Parte del contrato (ver README.md).
  */
 import { z } from 'zod';
-import { catalogoRedes, categoriasEquipo, iconosEnlace, tiposAhora, tiposRed, tiposTrayectoria, webs } from './catalogs.ts';
+import { socialCatalog, gearCategories, linkIcons, nowTypes, socialTypes, journeyTypes, sites } from './catalogs.ts';
 
-const texto = (max: number) => z.string().trim().min(1, 'Este campo es obligatorio').max(max, `Máximo ${max} caracteres`);
+const text = (max: number) => z.string().trim().min(1, 'Este campo es obligatorio').max(max, `Máximo ${max} caracteres`);
 const slug = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Solo minúsculas, números y guiones')
   .max(80);
-const opcional = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
-const textoLargo = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
+const optional = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
+const longText = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`).default('');
 const url = z.url('Dirección web no válida').max(255);
-const urlOpcional = z.union([z.literal(''), url]).default('');
-const lista = (max: number, largo = 60) => z.array(z.string().trim().min(1).max(largo, `Máximo ${largo} caracteres`)).max(max, `Máximo ${max}`).default([]);
-/** Imagen ya subida (POST /api/admin/imagenes) y su texto alternativo */
-const imagen = z.object({ id: z.string().length(24), alt: z.string().trim().max(300, 'Máximo 300 caracteres') }).nullable().default(null);
-const publicable = { orden: z.number().int().default(0), publicado: z.boolean().default(true) };
+const optionalUrl = z.union([z.literal(''), url]).default('');
+const list = (max: number, largo = 60) => z.array(z.string().trim().min(1).max(largo, `Máximo ${largo} caracteres`)).max(max, `Máximo ${max}`).default([]);
+/** Imagen ya subida (POST /api/admin/images) y su texto alternativo */
+const image = z.object({ id: z.string().length(24), alt: z.string().trim().max(300, 'Máximo 300 caracteres') }).nullable().default(null);
+const publishable = { position: z.number().int().default(0), published: z.boolean().default(true) };
 
 /** Un esquema por contenido, con el nombre que lleva en la URL (/api/admin/{nombre}) */
-export const esquemas = {
-  perfil: z.object({
+export const schemas = {
+  profile: z.object({
     id: slug.optional(),
-    nombre: texto(60),
-    usuario: opcional(40),
+    name: text(60),
+    handle: optional(40),
     email: z.union([z.literal(''), z.email('Correo no válido').max(191)]).default(''),
-    titular: opcional(80),
-    titularEn: opcional(80),
-    ubicacion: opcional(60),
-    ubicacionEn: opcional(60),
-    bio: opcional(240),
-    bioEn: opcional(240),
-    resumen: opcional(400),
-    resumenEn: opcional(400),
-    sobreMi: textoLargo(2000),
-    sobreMiEn: textoLargo(2000),
-    sobreMiEtiquetas: lista(6, 30),
-    sobreMiEtiquetasEn: lista(6, 30),
-    contacto: opcional(240),
-    contactoEn: opcional(240),
+    headline: optional(80),
+    headlineEn: optional(80),
+    location: optional(60),
+    locationEn: optional(60),
+    bio: optional(240),
+    bioEn: optional(240),
+    summary: optional(400),
+    summaryEn: optional(400),
+    about: longText(2000),
+    aboutEn: longText(2000),
+    aboutTags: list(6, 30),
+    aboutTagsEn: list(6, 30),
+    contact: optional(240),
+    contactEn: optional(240),
   }),
-  redes: z
+  socials: z
     .object({
       id: slug.optional(),
-      red: z.enum(tiposRed, 'Elige una red de la lista'),
-      usuario: opcional(120),
-      url: urlOpcional,
-      etiqueta: opcional(40),
-      webs: z.array(z.enum(webs)).min(1, 'Elige al menos una web').default([...webs]),
-      ...publicable,
+      network: z.enum(socialTypes, 'Elige una red de la lista'),
+      handle: optional(120),
+      url: optionalUrl,
+      label: optional(40),
+      sites: z.array(z.enum(sites)).min(1, 'Elige al menos una web').default([...sites]),
+      ...publishable,
     })
     .superRefine((d, ctx) => {
-      if (!d.url && !catalogoRedes[d.red].url) ctx.addIssue({ code: 'custom', path: ['url'], message: `${catalogoRedes[d.red].nombre} necesita la dirección completa` });
-      else if (!d.url && !d.usuario) ctx.addIssue({ code: 'custom', path: ['usuario'], message: 'Escribe el usuario o la dirección completa' });
+      if (!d.url && !socialCatalog[d.network].url) ctx.addIssue({ code: 'custom', path: ['url'], message: `${socialCatalog[d.network].name} necesita la dirección completa` });
+      else if (!d.url && !d.handle) ctx.addIssue({ code: 'custom', path: ['handle'], message: 'Escribe el usuario o la dirección completa' });
     }),
-  proyectos: z.object({
+  projects: z.object({
     id: slug.optional(),
-    nombre: texto(80),
-    tipo: opcional(40),
-    tipoEn: opcional(40),
-    descripcion: opcional(400),
-    descripcionEn: opcional(400),
+    name: text(80),
+    type: optional(40),
+    typeEn: optional(40),
+    description: optional(400),
+    descriptionEn: optional(400),
     url,
-    repo: urlOpcional,
-    npm: urlOpcional,
-    capturaClara: imagen,
-    capturaOscura: imagen,
+    repo: optionalUrl,
+    npm: optionalUrl,
+    screenshotLight: image,
+    screenshotDark: image,
     /** Texto alternativo de las capturas en inglés */
-    altEn: opcional(300),
-    tecnologias: lista(10, 30),
+    altEn: optional(300),
+    technologies: list(10, 30),
     /** Página del proyecto en dgonmej.com (Markdown): si está vacío, el proyecto no tiene página propia */
-    detalle: textoLargo(20000),
+    detail: longText(20000),
     /** La misma página en inglés: si está vacío, el proyecto solo tiene página en español */
-    detalleEn: textoLargo(20000),
-    ...publicable,
+    detailEn: longText(20000),
+    ...publishable,
   }),
-  trabajos: z.object({
+  jobs: z.object({
     id: slug.optional(),
-    nombre: texto(80),
-    tipo: opcional(60),
-    tipoEn: opcional(60),
+    name: text(80),
+    type: optional(60),
+    typeEn: optional(60),
     /** Para qué empresa: los que llevan la misma salen juntos en dgonmej.com */
-    empresa: texto(80),
-    periodo: opcional(40),
-    descripcion: texto(600),
-    descripcionEn: opcional(600),
+    company: text(80),
+    period: optional(40),
+    description: text(600),
+    descriptionEn: optional(600),
     /** Vacía si la web ya no existe */
-    url: urlOpcional,
-    tecnologias: lista(10, 30),
-    ...publicable,
+    url: optionalUrl,
+    technologies: list(10, 30),
+    ...publishable,
   }),
-  enlaces: z.object({
+  links: z.object({
     id: slug.optional(),
-    titulo: texto(60),
-    descripcion: opcional(120),
+    title: text(60),
+    description: optional(120),
     url,
-    icono: z.enum(iconosEnlace).default('link'),
-    ...publicable,
+    icon: z.enum(linkIcons).default('link'),
+    ...publishable,
   }),
-  trayectoria: z.object({
-    tipo: z.enum(tiposTrayectoria, 'Elige el tipo'),
-    periodo: texto(40),
-    actual: z.boolean().default(false),
-    titulo: texto(120),
-    tituloEn: opcional(120),
-    descripcion: textoLargo(1200),
-    descripcionEn: textoLargo(1200),
-    puntos: lista(10),
-    puntosEn: lista(10),
-    enlaces: z.array(url).max(6, 'Máximo 6').default([]),
-    ...publicable,
+  journey: z.object({
+    type: z.enum(journeyTypes, 'Elige el tipo'),
+    period: text(40),
+    current: z.boolean().default(false),
+    title: text(120),
+    titleEn: optional(120),
+    description: longText(1200),
+    descriptionEn: longText(1200),
+    points: list(10),
+    pointsEn: list(10),
+    links: z.array(url).max(6, 'Máximo 6').default([]),
+    ...publishable,
   }),
-  aficiones: z.object({
-    lugar: texto(60),
-    imagen,
-    altEn: opcional(300),
-    texto: texto(400),
-    textoEn: opcional(400),
-    etiquetas: lista(6, 30),
-    etiquetasEn: lista(6, 30),
-    ...publicable,
+  hobbies: z.object({
+    place: text(60),
+    image,
+    altEn: optional(300),
+    text: text(400),
+    textEn: optional(400),
+    labels: list(6, 30),
+    labelsEn: list(6, 30),
+    ...publishable,
   }),
-  ahora: z.object({
-    tipo: z.enum(tiposAhora, 'Elige el apartado'),
-    texto: texto(300),
-    textoEn: opcional(300),
-    enlace: urlOpcional,
-    ...publicable,
+  now: z.object({
+    type: z.enum(nowTypes, 'Elige el apartado'),
+    text: text(300),
+    textEn: optional(300),
+    link: optionalUrl,
+    ...publishable,
   }),
-  equipo: z.object({
-    categoria: z.enum(categoriasEquipo, 'Elige el apartado'),
-    nombre: texto(80),
-    descripcion: opcional(300),
-    descripcionEn: opcional(300),
-    enlace: urlOpcional,
-    ...publicable,
+  gear: z.object({
+    category: z.enum(gearCategories, 'Elige el apartado'),
+    name: text(80),
+    description: optional(300),
+    descriptionEn: optional(300),
+    link: optionalUrl,
+    ...publishable,
   }),
-  'grupos-tecnologias': z.object({
+  'tech-groups': z.object({
     id: slug.optional(),
-    nombre: texto(80),
-    nombreEn: opcional(80),
+    name: text(80),
+    nameEn: optional(80),
     /** Sus tecnologías se ven más grandes */
-    destacado: z.boolean().default(false),
-    orden: publicable.orden,
+    featured: z.boolean().default(false),
+    position: publishable.position,
   }),
-  tecnologias: z.object({
-    nombre: texto(60),
-    grupoId: z.string('Elige el grupo').min(1, 'Elige el grupo').max(80),
+  technologies: z.object({
+    name: text(60),
+    groupId: z.string('Elige el grupo').min(1, 'Elige el grupo').max(80),
     /** El SVG del logo. La API lo limpia al guardarlo; con «currentColor», toma el color del texto */
     logo: z.string('Elige un logo').trim().min(1, 'Elige un logo').max(50_000, 'El logo pesa demasiado: el máximo son 50 KB'),
-    ...publicable,
+    ...publishable,
   }),
 };

@@ -12,7 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = content[locale];
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Foto optimizada para el avatar (el componente recibe una URL)
+// Optimized photo for the avatar (the component takes a URL)
 const photo = await getImage({ src: profile, width: 128, height: 128, format: 'webp' });
 ---
 
@@ -129,7 +129,7 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     list-style: none;
   }
 
-  /* La especialidad, más grande y con el tinte del acento: es lo primero que hay que ver */
+  /* The specialty, bigger and tinted with the accent: it is the first thing to see */
   .specialty .group-title {
     color: var(--ui-color-primary-text);
   }
@@ -174,7 +174,7 @@ const photo = await getImage({ src: profile, width: 128, height: 128, format: 'w
     object-fit: contain;
   }
 
-  /* Logos negros o blancos: se pintan con el color del texto para que se vean en claro y en oscuro */
+  /* Black or white logos: painted with the text color so they show in light and dark */
   .logo.mono {
     background: var(--ui-color-text);
     -webkit-mask: var(--logo) center / contain no-repeat;

@@ -1,10 +1,10 @@
 /*
- * Contenido del sitio en cada idioma. Ambos idiomas comparten la misma estructura:
- * al anadir un texto en uno, anadirlo tambien en el otro.
+ * Site content in each language. Both languages share the same structure:
+ * when adding a text in one, add it to the other too.
  *
- * El perfil, las redes, la trayectoria, las aficiones, las tecnologías, «En qué ando» y «Qué uso» salen de dgonmej-api (se editan en el panel,
- * dgonmej.com/admin → Contenidos) y se leen al compilar (src/lib/api.ts); lo de aquí es el respaldo
- * si la API no responde. Los textos de la interfaz (menú, títulos, pie) siguen aquí.
+ * The profile, social networks, career, hobbies, technologies, «En qué ando» and «Qué uso» come from dgonmej-api (edited in the panel,
+ * dgonmej.com/admin → Contenidos) and are read at build time (src/lib/api.ts); what is here is the fallback
+ * if the API does not respond. The interface texts (menu, titles, footer) stay here.
  */
 import { createHash } from 'node:crypto';
 import { fetchContent, type ApiContent } from '../lib/api';
@@ -20,7 +20,7 @@ export const localeNames: Record<Locale, string> = {
   en: 'English',
 };
 
-/** Foto de una afición: una de src/assets (por nombre) o la de la API, con sus medidas */
+/** A hobby's photo: one from src/assets (by name) or the API's, with its dimensions */
 export type HobbyImage = string | { src: string; width: number; height: number };
 
 export type TimelineItem = {
@@ -34,8 +34,8 @@ export type TimelineItem = {
 };
 
 /**
- * Tecnologías por especialidad (DG-72), de respaldo: se editan en el panel (DG-77). La primera es en la que estoy
- * especializado y se ve más grande. Los nombres de cada grupo, en cada idioma, están en content.{es,en}.stack.groups.
+ * Technologies by specialty (DG-72), as a fallback: they are edited in the panel (DG-77). The first is the one I
+ * specialize in and is shown bigger. The names of each group, in each language, are in content.{es,en}.stack.groups.
  */
 type StackGroup = 'specialty' | 'ui' | 'backend' | 'infra' | 'also';
 const stackLocal: { group: StackGroup; items: { name: string; logo: string }[] }[] = [
@@ -454,7 +454,7 @@ const en: Content = {
   },
 };
 
-// ---------- Lo de la API encima de lo local ----------
+// ---------- The API's data over the local data ----------
 
 const kinds = { education: 'education', job: 'work', trip: 'travel' } as const;
 const domainOf = (url: string) => new URL(url).hostname.replace(/^www\./, '');
@@ -499,17 +499,17 @@ if (api) {
   apply(en, api, true);
 }
 
-// ---------- Tecnologías ----------
+// ---------- Technologies ----------
 
-/** Logo de una tecnología: su ruta (desde la raíz de la web) y si toma el color del texto */
+/** A technology's logo: its path (from the site root) and whether it takes the text color */
 export type StackItem = { name: string; logo: string; mono: boolean };
 export type StackGroupContent = { id: string; title: string; featured: boolean; items: StackItem[] };
 
-/** Logos de la API: nombre de archivo → SVG. Los publica src/pages/logos/[file].svg.ts */
+/** Logos from the API: file name → SVG. Published by src/pages/logos/[file].svg.ts */
 export const logoFiles = new Map<string, string>();
 
 function logoPath(svg: string) {
-  // El nombre sale del contenido: si cambia el logo, cambia la dirección y no se queda el viejo en la caché
+  // The name comes from the content: if the logo changes, the URL changes and the old one does not linger in the cache
   const file = createHash('sha256').update(svg).digest('hex').slice(0, 16);
   logoFiles.set(file, svg);
   return `logos/${file}.svg`;
@@ -532,7 +532,7 @@ const stackFor = (locale: Locale): StackGroupContent[] =>
 
 export const stack: Record<Locale, StackGroupContent[]> = { es: stackFor('es'), en: stackFor('en') };
 
-// ---------- «En qué ando» y «Qué uso» (solo de la API: sin ella, las páginas enseñan su estado vacío) ----------
+// ---------- «En qué ando» and «Qué uso» (API only: without it, the pages show their empty state) ----------
 
 export type NowItem = { kind: (typeof nowKinds)[number]; text: string; href: string };
 export type UsesItem = { category: (typeof usesCategories)[number]; name: string; description: string; href: string };
@@ -546,10 +546,10 @@ const usesFor = (english: boolean): UsesItem[] =>
 
 export const now: Record<Locale, NowItem[]> = { es: nowFor(false), en: nowFor(true) };
 export const uses: Record<Locale, UsesItem[]> = { es: usesFor(false), en: usesFor(true) };
-/** Fecha del último cambio de «En qué ando» (ISO), o null */
+/** Date of the last change to «En qué ando» (ISO), or null */
 export const nowUpdated = api?.nowUpdated ?? null;
 
-/** Rutas de cada página en los dos idiomas (sin la barra inicial; '' es el inicio) */
+/** Paths of each page in both languages (without the leading slash; '' is the home page) */
 export const routes = {
   home: { es: '', en: '' },
   now: { es: 'ahora/', en: 'now/' },
@@ -558,5 +558,5 @@ export const routes = {
 
 export const content: Record<Locale, Content> = { es, en };
 
-/** Texto de la etiqueta "Actualidad" del timeline segun el idioma. */
+/** Text of the timeline's "Actualidad" label for each language. */
 export const currentLabel: Record<Locale, string> = { es: 'Actualidad', en: 'Present' };

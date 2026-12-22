@@ -4,14 +4,14 @@ import { content, locales, localeNames, routes, type Locale } from '../i18n/cont
 
 interface Props {
   locale: Locale;
-  /** Ruta de la página en cada idioma, para que el selector de idioma lleve a la misma página */
+  /** Page path in each language, so the language switcher leads to the same page */
   paths?: Record<Locale, string>;
 }
 
 const { locale, paths = routes.home } = Astro.props;
 const t = content[locale];
 const home = getRelativeLocaleUrl(locale, '');
-// Fuera del inicio, las secciones llevan al inicio
+// Outside the home page, the sections link to the home page
 const at = paths[locale] === '' ? '' : home;
 const links = [
   { href: `${at}#sobre-mi`, label: t.nav.about },
@@ -19,13 +19,13 @@ const links = [
   { href: `${at}#aficiones`, label: t.nav.hobbies },
   { href: `${at}#trayectoria`, label: t.nav.journey },
 ];
-// Opciones del selector de idioma: codigo visible, nombre completo para lectores de pantalla
+// Language switcher options: visible code, full name for screen readers
 const languages = locales.map((l) => ({ value: l, label: l.toUpperCase(), url: getRelativeLocaleUrl(l, paths[l]) }));
 const other = locales.find((l) => l !== locale)!;
 ---
 
 <dgonmej-ui-nav-bar class="site-nav" style="--ui-nav-bar-max-width: var(--site-max)">
-  <!-- Firma de la familia dgonmej (manual en brand.dgonmej.com): tesela «dg» con la insignia >_ y la pastilla en Índigo -->
+  <!-- dgonmej family signature (manual at brand.dgonmej.com): «dg» tile with the >_ badge and the pill in Índigo -->
   <a slot="leading" class="brand" href={home} aria-label="whoami, de dgonmej: Diego González">
     <span class="brand-mark" aria-hidden="true">
       <b>dg</b>
@@ -56,12 +56,12 @@ const other = locales.find((l) => l !== locale)!;
     <a slot="trailing" href={getRelativeLocaleUrl(other, paths[other])} hreflang={other} lang={other}>{localeNames[other]}</a>
   </noscript>
 
-  <!-- Segmentado solo con iconos en todas las anchuras: misma altura y estilo que el de idioma -->
+  <!-- Icon-only segmented control at every width: same height and style as the language one -->
   <dgonmej-ui-theme-toggle slot="trailing" compact></dgonmej-ui-theme-toggle>
 </dgonmej-ui-nav-bar>
 
 <script>
-  // Selector de idioma: al cambiar, ir a la misma seccion en el otro idioma
+  // Language switcher: on change, go to the same section in the other language
   const language = document.getElementById('language') as HTMLElement & { options: unknown; value: string };
   const languages = JSON.parse(language.dataset.languages ?? '[]') as { value: string; label: string; url: string }[];
   customElements.whenDefined('dgonmej-ui-segmented-control').then(() => {
@@ -88,7 +88,7 @@ const other = locales.find((l) => l !== locale)!;
     text-decoration: none;
   }
 
-  /* Colores de la marca (manual de marca: tinta y degradado Índigo de whoami) */
+  /* Brand colors (brand manual: ink and whoami's Índigo gradient) */
   .brand {
     --brand-ink: #0b1416;
     --brand-gradient: linear-gradient(135deg, #a5b4fc, #818cf8);
@@ -162,7 +162,7 @@ const other = locales.find((l) => l !== locale)!;
     line-height: 1.2;
   }
 
-  /* En móvil hay poco sitio junto al idioma y el tema: solo la tesela y la pastilla */
+  /* On mobile there is little room next to the language and theme: only the tile and the pill */
   @media (max-width: 479px) {
     .brand-family {
       display: none;
@@ -172,8 +172,8 @@ const other = locales.find((l) => l !== locale)!;
     }
   }
 
-  /* En los móviles más estrechos (320–379 px) no caben la pastilla, el idioma y el tema: solo la tesela
-     (el enlace ya se llama «whoami, de dgonmej» para lectores de pantalla) */
+  /* On the narrowest phones (320–379 px) the pill, language and theme do not fit: only the tile
+     (the link is already named «whoami, de dgonmej» for screen readers) */
   @media (max-width: 379px) {
     .brand-name {
       display: none;

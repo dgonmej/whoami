@@ -1,4 +1,4 @@
-/* Logos de las tecnologías que vienen de la API (DG-77), como archivos propios de la web */
+/* Logos of the technologies that come from the API (DG-77), as the site's own files */
 import type { APIRoute } from 'astro';
 import { logoFiles } from '../../i18n/content';
 

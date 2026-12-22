@@ -1,19 +1,19 @@
 import { defineConfig } from 'astro/config';
 
-// Las fotos de las aficiones vienen de dgonmej-api (src/lib/api.ts): Astro las descarga y optimiza al compilar
+// Hobby photos come from dgonmej-api (src/lib/api.ts): Astro downloads and optimizes them at build time
 const api = new URL(process.env.CONTENT_API && process.env.CONTENT_API !== 'off' ? process.env.CONTENT_API : 'https://dgonmej.com');
 
-// Publicado en https://whoami.dgonmej.com (servidor propio, en la raiz del dominio)
+// Published at https://whoami.dgonmej.com (own server, at the domain root)
 export default defineConfig({
   site: 'https://whoami.dgonmej.com',
   image: { remotePatterns: [{ protocol: api.protocol.replace(':', ''), hostname: api.hostname, ...(api.port ? { port: api.port } : {}), pathname: '/media/**' }] },
-  // Sin la barra de herramientas de desarrollo de Astro en local
+  // Without Astro's dev toolbar locally
   devToolbar: { enabled: false },
   i18n: {
     locales: ['es', 'en'],
     defaultLocale: 'es',
     routing: {
-      // Español en / e inglés en /en/
+      // Spanish at / and English at /en/
       prefixDefaultLocale: false,
     },
   },

@@ -1,11 +1,11 @@
 /*
- * Tests de la web con Playwright (DG-46): npm run test:e2e
- * Compila con los datos locales (sin la API) y prueba la versión compilada con «astro preview».
- * Navegador: WebKit (el de Safari). La primera vez: npx playwright install webkit
+ * Site tests with Playwright (DG-46): npm run test:e2e
+ * Builds with the local data (without the API) and tests the built version with «astro preview».
+ * Browser: WebKit (Safari's). The first time: npx playwright install webkit
  */
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4421; // distinto del de desarrollo (4321), para no chocar si está abierto
+const PORT = 4421; // different from the dev one (4321), so they don't clash if it is running
 
 export default defineConfig({
   testDir: 'e2e',
@@ -19,7 +19,7 @@ export default defineConfig({
     command: `npm run build && npx astro preview --ignore-lock --port ${PORT}`,
     env: { CONTENT_API: 'off' },
     url: `http://localhost:${PORT}/`,
-    // Siempre la versión recién compilada
+    // Always the freshly built version
     reuseExistingServer: false,
     timeout: 120_000,
   },

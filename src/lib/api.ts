@@ -1,14 +1,14 @@
 /*
- * Contenido de dgonmej-api, leído al compilar (GET /api/public/whoami): perfil, redes, trayectoria,
- * aficiones, tecnologías, «En qué ando» y «Qué uso», en español e inglés. src/i18n/content.ts lo mezcla con sus textos; lo de ese archivo es
- * el respaldo si la API no responde.
- * - CONTENT_API: dónde está la API (por defecto https://dgonmej.com); «off» para usar solo los datos locales.
- * - CONTENT_REQUIRED=1 (en GitHub Actions): si la API no responde, la compilación falla en vez de
- *   publicar los datos locales, que pueden estar desfasados.
+ * Content from dgonmej-api, read at build time (GET /api/public/whoami): profile, social networks, career,
+ * hobbies, technologies, «En qué ando» and «Qué uso», in Spanish and English. src/i18n/content.ts merges it with its texts; what is in that file is
+ * the fallback if the API does not respond.
+ * - CONTENT_API: where the API is (https://dgonmej.com by default); «off» to use only the local data.
+ * - CONTENT_REQUIRED=1 (on GitHub Actions): if the API does not respond, the build fails instead of
+ *   publishing the local data, which may be out of date.
  */
 export const API = (process.env.CONTENT_API ?? 'https://dgonmej.com').replace(/\/$/, '');
 
-// Los tipos de lo que devuelve la API salen de su contrato (src/contract, copia de dgonmej-api)
+// The types of what the API returns come from its contract (src/contract, a copy from dgonmej-api)
 import type { WhoamiContent, PublicImage } from '../contract/types.ts';
 
 export type ApiImage = PublicImage;

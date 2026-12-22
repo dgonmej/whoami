@@ -1,38 +1,38 @@
-// Copia de dgonmej-api/api/src/contract: no se edita aquí, se actualiza con «npm run contract» en dgonmej-api.
+// Copy of dgonmej-api/api/src/contract: not edited here, it is updated with «npm run contract» in dgonmej-api.
 /*
- * Listas cerradas y catálogo de redes que comparten la API, el panel y las webs (portfolio, whoami, links).
- * Sin dependencias, para poder usarse en cualquier sitio. Parte del contrato (ver README.md).
+ * Closed lists and social network catalogue shared by the API, the panel and the websites (portfolio, whoami, links).
+ * No dependencies, so it can be used anywhere. Part of the contract (see README.md).
  */
 
-/** Webs que leen los contenidos al compilar; cada una es un repo con su workflow de despliegue */
+/** Websites that read the content when building; each one is a repo with its deploy workflow */
 export const sites = ['portfolio', 'whoami', 'links'] as const;
 export type Site = (typeof sites)[number];
 
-/** Redes que se saben pintar (las mismas que el catálogo de links: src/lib/social.ts) */
+/** Networks that can be drawn (the same as the links catalogue: src/lib/social.ts) */
 export const socialTypes = [
   'github', 'linkedin', 'x', 'instagram', 'youtube', 'tiktok', 'twitch', 'bluesky', 'mastodon', 'threads', 'facebook',
   'discord', 'telegram', 'whatsapp', 'spotify', 'medium', 'devto', 'stackoverflow', 'dribbble', 'behance', 'email', 'web',
 ] as const;
 export type SocialType = (typeof socialTypes)[number];
 
-/** Iconos de Lucide que entienden links (src/components/Icon.astro) y el panel (admin/src/link-icons.ts) */
+/** Lucide icons understood by links (src/components/Icon.astro) and the panel (admin/src/link-icons.ts) */
 export const linkIcons = ['link', 'globe', 'code', 'braces', 'mail', 'map-pin', 'radio', 'star', 'rocket', 'music', 'briefcase', 'user', 'heart'] as const;
 
-/** Permiso de una foto de la biblioteca (CV-01): propia, cedida por alguien, de una fuente publicada o sin saber */
+/** Permission of a library photo (CV-01): own, given by someone, from a published source or unknown */
 export const photoLicenses = ['own', 'lent', 'source', 'unknown'] as const;
 export type PhotoLicense = (typeof photoLicenses)[number];
 
 export const journeyTypes = ['education', 'job', 'trip'] as const;
 
-/** Apartados de «En qué ando» (whoami, DG-43), en el orden en que salen */
+/** Sections of «En qué ando» (whoami, DG-43), in the order they appear */
 export const nowTypes = ['working', 'learning', 'reading', 'listening', 'other'] as const;
 
-/** Apartados de «Qué uso» (whoami, DG-43), en el orden en que salen */
+/** Sections of «Qué uso» (whoami, DG-43), in the order they appear */
 export const gearCategories = ['gear', 'development', 'apps', 'services'] as const;
 
 /*
- * Cómo se forma la dirección y el nombre de cada red, a partir del usuario. links además pone el color y
- * el icono de cada una. Las que no tienen plantilla (null) necesitan la dirección completa.
+ * How each network's address and name are formed, from the username. links also sets the colour and
+ * the icon of each one. Those without a template (null) need the full address.
  */
 export const socialCatalog: Record<SocialType, { name: string; url: string | null }> = {
   github: { name: 'GitHub', url: 'https://github.com/{handle}' },
@@ -59,7 +59,7 @@ export const socialCatalog: Record<SocialType, { name: string; url: string | nul
   web: { name: 'Web', url: null },
 };
 
-/** Dirección de una red: la escrita o la de la plantilla con el usuario (sin la @ inicial) */
+/** A network's address: the one written or the template's with the username (without the leading @) */
 export function socialUrl(network: SocialType, handle: string, url: string) {
   if (url) return url;
   const template = socialCatalog[network].url;

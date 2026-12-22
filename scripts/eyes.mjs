@@ -1,25 +1,25 @@
 /*
- * Prepara el avatar para que los ojos sigan al ratón y parpadeen (src/components/Hero.astro). Cada versión
- * (clara y oscura) tiene los ojos unos píxeles desplazados, así que se trata por separado:
- * - src/assets/avatar-{light,dark}-eye-holes.png: el avatar con los ojos huecos. El contorno se queda
- *   con su borde suave (semitransparente hacia dentro), así que lo que se pinta detrás (blanco, pupilas
- *   y párpados) queda recortado con el mismo suavizado que el dibujo, sin máscaras aparte;
- * - src/assets/eyes-whites-{light,dark}.png: el blanco de los ojos (lavanda arriba y blanco abajo, como
- *   en el dibujo), algo más grande que el hueco, para ponerlo detrás;
- * - src/lib/eyes.json: centro, tamaño y posición de reposo de la pupila de cada ojo, por versión (en
- *   píxeles del avatar de 480 × 600).
- * Se vuelve a ejecutar solo si cambia el avatar: node scripts/eyes.mjs
+ * Prepares the avatar so its eyes follow the mouse and blink (src/components/Hero.astro). Each version
+ * (light and dark) has its eyes a few pixels off, so each is processed separately:
+ * - src/assets/avatar-{light,dark}-eye-holes.png: the avatar with hollow eyes. The outline keeps
+ *   its soft edge (semi-transparent towards the inside), so whatever is painted behind (whites, pupils
+ *   and eyelids) is clipped with the same anti-aliasing as the drawing, with no separate masks;
+ * - src/assets/eyes-whites-{light,dark}.png: the whites of the eyes (lavender on top and white below, as
+ *   in the drawing), slightly bigger than the hole, to place behind it;
+ * - src/lib/eyes.json: center, size and resting position of each eye's pupil, per version (in
+ *   pixels of the 480 × 600 avatar).
+ * Only needs to run again if the avatar changes: node scripts/eyes.mjs
  */
 import sharp from 'sharp';
 import { writeFileSync } from 'node:fs';
 
 const ASSETS = new URL('../src/assets/', import.meta.url).pathname;
-// Un punto dentro del blanco y otro dentro de la pupila de cada ojo, en la versión clara
+// One point inside the white and another inside the pupil of each eye, in the light version
 const SEEDS = [
   { white: [220, 243], pupil: [196, 243] },
   { white: [312, 252], pupil: [283, 250] },
 ];
-const DARK = 25; // por debajo, contorno negro
+const DARK = 25; // below this, black outline
 
 const read = async (f) => sharp(`${ASSETS}${f}`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const light = await read('avatar-light.png');
@@ -30,7 +30,7 @@ function processImage(img) {
     const i = (y * W + x) * 4;
     return (img.data[i] + img.data[i + 1] + img.data[i + 2]) / 3;
   };
-  /** Relleno desde un punto por los píxeles que no son contorno */
+  /** Flood fill from a point through the pixels that are not outline */
   function fill([sx, sy], inside) {
     const stack = [[sx, sy]];
     while (stack.length) {
@@ -42,12 +42,12 @@ function processImage(img) {
       stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
     }
   }
-  /** Píxel de ojo: blanco o lavanda (claro y frío) o el gris de la pupila; no la piel ni el contorno */
+  /** Eye pixel: white or lavender (light and cool) or the pupil's gray; not the skin or the outline */
   const isEye = (x, y) => {
     const i = (y * W + x) * 4, l = lum(x, y), rb = img.data[i] - img.data[i + 2];
     return (l >= 170 && rb < 12) || (l >= 30 && l <= 60 && Math.abs(rb) < 6);
   };
-  /** La semilla, o el píxel de ojo más cercano a ella (en la versión oscura los ojos están algo movidos) */
+  /** The seed, or the eye pixel closest to it (in the dark version the eyes are slightly shifted) */
   const nearest = ([sx, sy], grey) => {
     for (let r = 0; r < 12; r++)
       for (let dy = -r; dy <= r; dy++)
@@ -61,13 +61,13 @@ function processImage(img) {
   const mask = new Uint8Array(W * H);
   const eyes = [];
   for (const seed of SEEDS) {
-    // El ojo: relleno desde el blanco y desde la pupila, y cada fila rellena de extremo a extremo para
-    // incluir la raya oscura que separa la pupila del blanco
+    // The eye: filled from the white and from the pupil, and each row filled end to end to
+    // include the dark line that separates the pupil from the white
     const inside = new Uint8Array(W * H);
     fill(nearest(seed.white, false), inside);
     fill(nearest(seed.pupil, true), inside);
-    // La caja del relleno, con margen: dentro de ella cuenta todo píxel de ojo, también las islas de
-    // blanco que quedan entre la pupila y el contorno (el relleno no llega a ellas)
+    // The fill's bounding box, with a margin: inside it every eye pixel counts, including the islands of
+    // white left between the pupil and the outline (the fill does not reach them)
     let cx0 = W, cx1 = 0, cy0 = H, cy1 = 0;
     for (let k = 0; k < W * H; k++)
       if (inside[k]) (cx0 = Math.min(cx0, k % W)), (cx1 = Math.max(cx1, k % W)), (cy0 = Math.min(cy0, (k / W) | 0)), (cy1 = Math.max(cy1, (k / W) | 0));
@@ -86,14 +86,14 @@ function processImage(img) {
     eyes.push({ center: [(x0 + x1) / 2, (y0 + y1) / 2], width: x1 - x0 + 1, height: y1 - y0 + 1, rest: [Math.round(px / n), Math.round(py / n)] });
   }
 
-  /** Cerca del contorno (a 2 px del borde de la máscara): ahí se respeta el suavizado del dibujo */
+  /** Near the outline (within 2 px of the mask's edge): there the drawing's anti-aliasing is kept */
   const nearEdge = (x, y) => {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (!mask[(y + dy) * W + x + dx]) return true;
     return false;
   };
 
-  // El blanco tiene dos tonos (lavanda arriba, blanco abajo) separados en diagonal; se ajusta esa línea
-  // con el blanco que se ve, para pintar el blanco de detrás con el tono de cada lado
+  // The white has two tones (lavender on top, white below) split diagonally; that line is fitted
+  // to the visible white, to paint the white behind with each side's tone
   const toneAt = [];
   for (const eye of eyes) {
     const [cx, cy] = eye.center;
@@ -119,7 +119,7 @@ function processImage(img) {
     const m = (n * sxy - sx * sy) / (n * sxx - sx * sx || 1), b = (sy - m * sx) / n;
     const mean = (t) => t.slice(0, 3).map((v) => Math.round(v / t[3]));
     const [lav, wht] = [mean(tones.lavender), mean(tones.white)];
-    // Con la línea suavizada (como en el dibujo): mezcla según la distancia vertical a ella
+    // With the line anti-aliased (as in the drawing): blend by the vertical distance to it
     const tone = (x, y) => {
       const t = Math.max(0, Math.min(1, y - (m * x + b) + 0.5));
       return lav.map((v, c) => Math.round(v * (1 - t) + wht[c] * t));
@@ -129,7 +129,7 @@ function processImage(img) {
   const eyeOf = (x, y) => toneAt.find(({ box: [a, b, c, d] }) => x >= a && x <= c && y >= b && y <= d);
   const L = (c) => (c[0] + c[1] + c[2]) / 3;
 
-  // Color del contorno: la media de los píxeles oscuros que rodean los ojos
+  // Outline color: the average of the dark pixels around the eyes
   const k = [0, 0, 0, 0];
   for (let y = 2; y < H - 2; y++)
     for (let x = 2; x < W - 2; x++) {
@@ -140,9 +140,9 @@ function processImage(img) {
   const K = k.slice(0, 3).map((v) => Math.round(v / k[3]));
   const LK = L(K);
 
-  // Cuánto de cada píxel es hueco (0 = dibujo, 1 = ojo). Dentro, todo. En el borde, la mezcla del
-  // contorno con lo que tenía al lado: el blanco o el gris de la pupila (si era pupila, como si fuera
-  // blanco). Donde la raya oscura de la pupila tocaba el contorno no se puede saber: se cierra después.
+  // How much of each pixel is hollow (0 = drawing, 1 = eye). Inside, all of it. On the edge, the blend of the
+  // outline with what was next to it: the white or the pupil's gray (if it was pupil, as if it were
+  // white). Where the pupil's dark line touched the outline it cannot be known: it is closed afterwards.
   const interior = (x, y) => mask[y * W + x] && !nearEdge(x, y);
   const hole = new Float32Array(W * H);
   for (let y = 4; y < H - 4; y++)
@@ -151,12 +151,12 @@ function processImage(img) {
       if (!e) continue;
       const kk = y * W + x;
       if (interior(x, y)) { hole[kk] = 1; continue; }
-      // Solo el borde de dentro: a 2 px de la forma del ojo y sin la piel (cálida)
+      // Only the inner edge: within 2 px of the eye's shape and without the (warm) skin
       let near = false;
       for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (mask[(y + dy) * W + x + dx]) { near = true; break; }
       const i = kk * 4;
       if (!near || img.data[i] - img.data[i + 2] > 15) continue;
-      // El píxel de dentro más cercano dice qué había junto al contorno
+      // The nearest inner pixel tells what was next to the outline
       let best = null, bd = 99;
       for (let dy = -4; dy <= 4; dy++)
         for (let dx = -4; dx <= 4; dx++) {
@@ -169,15 +169,15 @@ function processImage(img) {
       if (ref === null) continue;
       hole[kk] = Math.max(0, Math.min(1, (lum(x, y) - LK) / (ref - LK)));
     }
-  // La raya oscura de la pupila tapaba el borde donde tocaba el contorno. En esa zona (la raya dentro de
-  // la forma del ojo y 1 px alrededor) el hueco se interpola entre los píxeles de los lados, en la fila y
-  // en la columna, y luego se cierra (dilatar y erosionar 2 px) para que no quede ninguna muesca. Fuera
-  // de esa zona no se toca: el borde es el del dibujo.
+  // The pupil's dark line covered the edge where it touched the outline. In that area (the line inside
+  // the eye's shape and 1 px around it) the hole is interpolated between the pixels on either side, along the row and
+  // the column, and then closed (dilate and erode 2 px) so no notch is left. Outside
+  // that area nothing is touched: the edge is the drawing's.
   const zone = new Uint8Array(W * H);
   for (let y = 4; y < H - 4; y++)
     for (let x = 4; x < W - 4; x++) {
       if (!eyeOf(x, y) || !mask[y * W + x] || lum(x, y) >= DARK || interior(x, y)) continue;
-      // La raya separa el gris de la pupila (a la izquierda) del blanco (a la derecha)
+      // The line separates the pupil's gray (on the left) from the white (on the right)
       let grey = false, white = false;
       for (let d = 1; d <= 4; d++) {
         const l = lum(x - d, y), r = lum(x + d, y);
@@ -214,7 +214,7 @@ function processImage(img) {
   const closed = filter(filter(filled, Math.max), Math.min);
   for (let kk = 0; kk < W * H; kk++) hole[kk] = zone[kk] ? Math.max(filled[kk], closed[kk]) : filled[kk];
 
-  // Avatar con los ojos huecos: en el borde, el color del contorno con la opacidad que le corresponde
+  // Avatar with hollow eyes: on the edge, the outline color with its matching opacity
   const holes = Buffer.from(img.data);
   const whites = Buffer.alloc(W * H * 4);
   for (let y = 0; y < H; y++)
@@ -224,7 +224,7 @@ function processImage(img) {
         (holes[i] = K[0]), (holes[i + 1] = K[1]), (holes[i + 2] = K[2]);
         holes[i + 3] = Math.round((1 - hole[kk]) * img.data[i + 3]);
       }
-      // El blanco de detrás, 2 px más grande que el hueco
+      // The white behind, 2 px bigger than the hole
       if (e) {
         let inEye = false;
         for (let dy = -2; dy <= 2 && !inEye; dy++) for (let dx = -2; dx <= 2; dx++) if (hole[(y + dy) * W + x + dx] > 0) { inEye = true; break; }

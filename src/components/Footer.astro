@@ -31,7 +31,7 @@ const year = new Date().getFullYear();
   </p>
 </footer>
 
-<!-- Volver arriba: aparece al bajar por la pagina -->
+<!-- Back to top: appears when scrolling down the page -->
 <div class="to-top" id="to-top" hidden>
   <dgonmej-ui-button variant="glass" icon href="#main" label={t.top}>
     <Icon name="arrow-up" />
@@ -53,7 +53,7 @@ const year = new Date().getFullYear();
     align-items: center;
     justify-content: space-between;
     gap: var(--ui-space-2) var(--ui-space-6);
-    /* Margen inferior: el boton de volver arriba (44px) no tapa el texto al final de la pagina */
+    /* Bottom margin: the back-to-top button (44px) does not cover the text at the end of the page */
     padding-block: var(--ui-space-6) calc(44px + var(--ui-space-8) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--ui-color-separator);
     color: var(--ui-color-text-muted);
@@ -100,7 +100,7 @@ const year = new Date().getFullYear();
     color: var(--ui-color-primary-text);
   }
 
-  /* Corazon relleno con el acento */
+  /* Heart filled with the accent */
   .heart {
     display: inline-flex;
     color: var(--ui-color-primary-text);

@@ -1,8 +1,8 @@
 ---
 /*
- * «En qué ando» (DG-43): una página «now» con lo que Diego tiene entre manos, agrupado por apartado. Se
- * edita en el panel de dgonmej-api y enseña la fecha del último cambio, con un punto que late mientras
- * la página está al día (menos de 45 días).
+ * «En qué ando» (DG-43): a «now» page with what Diego is working on, grouped by section. It is
+ * edited in the dgonmej-api panel and shows the date of the last change, with a dot that pulses while
+ * the page is up to date (less than 45 days).
  */
 import Layout from '../layouts/Layout.astro';
 import PageHead from './PageHead.astro';
@@ -91,7 +91,7 @@ const date = updated
     font-weight: 600;
   }
 
-  /* El punto: gris si la página lleva tiempo sin tocarse; con el acento y latiendo si está al día */
+  /* The dot: gray if the page has not been touched in a while; accent-colored and pulsing if it is up to date */
   .pulse {
     position: relative;
     width: 8px;
@@ -135,7 +135,7 @@ const date = updated
     gap: var(--ui-space-2);
   }
 
-  /* Cada apartado: el nombre a la izquierda y lo que hay a la derecha, en escritorio */
+  /* Each section: the name on the left and its items on the right, on desktop */
   .group {
     display: grid;
     gap: var(--ui-space-3);

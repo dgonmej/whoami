@@ -8,7 +8,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = content[locale].journey;
 
-// Datos del timeline: hitos de inicio y fin alrededor de la trayectoria
+// Timeline data: start and end milestones around the career
 const items = [
   { milestone: true, kind: 'start', ...t.start },
   ...t.items,
@@ -24,8 +24,8 @@ const items = [
 
   <dgonmej-ui-timeline id="journey" label={t.timelineLabel} data-items={JSON.stringify(items)}>
     <!--
-      Contenido en HTML plano: lo ven buscadores y quien navega sin JavaScript.
-      Cuando el componente se activa, lo sustituye por su propio diseno.
+      Plain HTML content: seen by search engines and by anyone browsing without JavaScript.
+      When the component upgrades, it replaces it with its own design.
     -->
     <ol class="fallback">
       {

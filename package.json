@@ -14,12 +14,12 @@
   },
   "dependencies": {
     "@fontsource/sora": "^5.3.1",
-    "astro": "^7.5.0",
+    "astro": "^7.5.3",
     "dgonmej-ui": "^0.1.19"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3",
     "zod": "4.6.7"
